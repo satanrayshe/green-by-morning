@@ -1,0 +1,1 @@
+Night logs are written here, one folder per night named by the IST date, each with night-shift.log (one timestamped line per step) and ledger.jsonl (one JSON line per decision). Nothing in this folder is edited by hand.

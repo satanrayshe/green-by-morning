@@ -1,0 +1,22 @@
+{
+  "name": "green-by-morning",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "description": "An overnight agent crew that records what risky code does before refactoring it, and merges only when the recordings, the tests and the SonarQube quality gate all pass.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2",
+    "@types/node": "22.20.8"
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+coverage/
+dist/
+.env
+.shift/
+.tirion/
+reports/
+.stryker-tmp/
+.agents/
