@@ -40,6 +40,16 @@ npm ci
 
 The scaffold's tests need no keys or accounts.
 
+## Environment variables
+
+Nothing in the repository needs these today; the scaffold's tests run without them. They are listed because the planned crew and the CI scan will read them. Values live in GitHub Actions secrets, never in the repository.
+
+| Name | Used by | Status |
+| --- | --- | --- |
+| SONAR_TOKEN | The SonarQube scan step in .github/workflows/ci.yml | In use once the secret is set; the step is skipped without it |
+| GEMINI_API_KEY | The Omega agents and the Tirion sessions they start | Planned |
+| NIGHT_TOKEN | Pushing branches and opening pull requests on the target fork | Planned |
+
 ## Checks
 
 ```bash
