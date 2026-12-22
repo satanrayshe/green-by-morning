@@ -171,11 +171,11 @@ export async function keepOnly(
   return reverted;
 }
 
-export async function diffOf(run: Run, dir: string, paths: readonly string[]): Promise<string> {
+export async function diffOf(run: Run, dir: string, base: string, paths: readonly string[]): Promise<string> {
   if (paths.length === 0) {
     return '';
   }
-  const res = await run('git', ['diff', 'HEAD', '--', ...paths], { cwd: dir });
+  const res = await run('git', ['diff', base, '--', ...paths], { cwd: dir });
   if (res.code !== 0) {
     return '';
   }

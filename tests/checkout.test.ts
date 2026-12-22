@@ -229,11 +229,11 @@ describe('checkout module', () => {
       { code: 0, stdout: 'diff output', stderr: '', timedOut: false },
     ]);
 
-    const diff = await diffOf(run, tmpDir, ['file1.ts', 'file2.ts']);
+    const diff = await diffOf(run, tmpDir, 'abc123', ['file1.ts', 'file2.ts']);
     expect(diff).toBe('diff output');
-    expect(calls[0]?.args).toEqual(['diff', 'HEAD', '--', 'file1.ts', 'file2.ts']);
+    expect(calls[0]?.args).toEqual(['diff', 'abc123', '--', 'file1.ts', 'file2.ts']);
 
-    const emptyDiff = await diffOf(run, tmpDir, []);
+    const emptyDiff = await diffOf(run, tmpDir, 'abc123', []);
     expect(emptyDiff).toBe('');
     expect(calls.length).toBe(1); // no new call made
   });
@@ -242,7 +242,7 @@ describe('checkout module', () => {
     const { run } = fakeRun([
       { code: 1, stdout: 'diff', stderr: 'error', timedOut: false },
     ]);
-    const diff = await diffOf(run, tmpDir, ['file1.ts']);
+    const diff = await diffOf(run, tmpDir, 'abc123', ['file1.ts']);
     expect(diff).toBe('');
   });
 
