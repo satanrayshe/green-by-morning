@@ -1,0 +1,37 @@
+diff --git a/src/utils.ts b/src/utils.ts
+index 86325a7..b0af489 100644
+--- a/src/utils.ts
++++ b/src/utils.ts
+@@ -194,10 +194,30 @@ export function compareNumber(a: string, b: string): 1 | 0 | -1 {
+   }
+ 
+   if (aa.exponent !== bb.exponent) {
+-    return aa.exponent > bb.exponent ? sign : aa.exponent < bb.exponent ? (-sign as Sign) : 0
++    return compareExponent(aa.exponent, bb.exponent, sign)
+   }
+ 
+-  return aa.digits > bb.digits ? sign : aa.digits < bb.digits ? (-sign as Sign) : 0
++  return compareDigits(aa.digits, bb.digits, sign)
++}
++
++/**
++ * Compare two exponents and return the relative sign.
++ */
++function compareExponent(a: number, b: number, sign: -1 | 1): -1 | 0 | 1 {
++  if (a > b) {
++    return sign
++  }
++  return a < b ? (-sign as -1 | 1) : 0
++}
++
++/**
++ * Compare two digit strings and return the relative sign.
++ */
++function compareDigits(a: string, b: string, sign: -1 | 1): -1 | 0 | 1 {
++  if (a > b) {
++    return sign
++  }
++  return a < b ? (-sign as -1 | 1) : 0
+ }
+ 
+ /**
