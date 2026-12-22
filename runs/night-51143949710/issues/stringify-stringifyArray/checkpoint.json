@@ -1,34 +1,37 @@
 {
   "workflowRunId": "workflow_run_71a0fa78-b861-4a12-9555-c55f34d66f51",
   "checkpoint": {
-    "id": "workflow_checkpoint_ad4fd977-5651-499d-a153-ae5deba3bf75",
-    "phase": "after_superstep",
-    "superstep": 4,
-    "createdAt": "2026-12-22T19:10:40.770Z",
+    "id": "workflow_checkpoint_242aa6a7-83aa-44df-a2e0-4cf537b80ed8",
+    "phase": "finished",
+    "superstep": 6,
+    "createdAt": "2026-12-22T19:10:42.141Z",
     "completedNodeIds": [
       "input",
       "step_pin",
       "step_bite",
       "step_fix",
-      "step_check"
+      "step_check",
+      "step_decide",
+      "final"
     ],
     "scheduledNodeIds": [
       "input",
       "step_pin",
       "step_bite",
       "step_fix",
-      "step_check"
+      "step_check",
+      "step_decide",
+      "final"
     ],
     "matchedEdgeIds": [
       "input-step-pin",
       "step-pin-step-bite",
       "step-bite-step-fix",
       "step-fix-step-check",
-      "step-check-step-decide"
+      "step-check-step-decide",
+      "step-decide-final"
     ],
-    "nextNodeIds": [
-      "step_decide"
-    ],
+    "nextNodeIds": [],
     "state": {
       "input": {
         "issue": "stringify-stringifyArray"
@@ -84,6 +87,22 @@
           "metadata": {
             "durationMs": 2976
           }
+        },
+        "step_decide": {
+          "id": "tool_call_3f26f679-8c47-4060-8a73-8174e8fee42b",
+          "name": "step_decide",
+          "ok": true,
+          "content": {
+            "step": "decide",
+            "summary": "merged: dry run: all checks passed; nothing was pushed or merged"
+          },
+          "metadata": {
+            "durationMs": 1367
+          }
+        },
+        "final": {
+          "step": "decide",
+          "summary": "merged: dry run: all checks passed; nothing was pushed or merged"
         }
       },
       "steps": [
@@ -266,6 +285,66 @@
             "metadata": {
               "durationMs": 2976
             }
+          }
+        },
+        {
+          "nodeId": "step_decide",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 5,
+          "startedAt": "2026-12-22T19:10:40.771Z",
+          "endedAt": "2026-12-22T19:10:42.138Z",
+          "input": {
+            "id": "tool_call_10af6bc4-9dfe-4b2c-8b4c-40e273e75169",
+            "name": "step_check",
+            "ok": true,
+            "content": {
+              "step": "check",
+              "summary": "attempt 1 passed all three checks"
+            },
+            "metadata": {
+              "durationMs": 2976
+            }
+          },
+          "output": {
+            "id": "tool_call_3f26f679-8c47-4060-8a73-8174e8fee42b",
+            "name": "step_decide",
+            "ok": true,
+            "content": {
+              "step": "decide",
+              "summary": "merged: dry run: all checks passed; nothing was pushed or merged"
+            },
+            "metadata": {
+              "durationMs": 1367
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_3f26f679-8c47-4060-8a73-8174e8fee42b",
+            "name": "step_decide",
+            "ok": true,
+            "content": {
+              "step": "decide",
+              "summary": "merged: dry run: all checks passed; nothing was pushed or merged"
+            },
+            "metadata": {
+              "durationMs": 1367
+            }
+          }
+        },
+        {
+          "nodeId": "final",
+          "kind": "output",
+          "status": "succeeded",
+          "superstep": 6,
+          "startedAt": "2026-12-22T19:10:42.140Z",
+          "endedAt": "2026-12-22T19:10:42.140Z",
+          "input": {
+            "step": "decide",
+            "summary": "merged: dry run: all checks passed; nothing was pushed or merged"
+          },
+          "output": {
+            "step": "decide",
+            "summary": "merged: dry run: all checks passed; nothing was pushed or merged"
           }
         }
       ]
