@@ -11,6 +11,7 @@ export interface ShiftSummary {
   backlogEnd: number;
   skipped: string[];
   handOvers: number;
+  dryRun: boolean;
 }
 
 export interface ShadowRow {
@@ -250,6 +251,11 @@ export function morningReport(summary: ShiftSummary, records: readonly IssueReco
   const sections = [
     '# Morning report',
     renderHeader(summary),
+    ...(summary.dryRun
+      ? [
+          '**DRY RUN.** Nothing was pushed, nothing was scanned by SonarQube and nothing was merged. Where this report says "merged", read "passed the project\'s tests and the pins, and would have gone on to the quality gate".',
+        ]
+      : []),
     renderInOneMinute(summary, records),
     renderNeedsYou(records),
     renderMerged(records),

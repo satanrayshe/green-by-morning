@@ -238,6 +238,7 @@ describe('report module', () => {
       backlogEnd: 5,
       skipped: [],
       handOvers: 0,
+      dryRun: false,
     };
 
     const report = morningReport(summary, []);
@@ -260,6 +261,7 @@ describe('report module', () => {
       backlogEnd: 1,
       skipped: [],
       handOvers: 0,
+      dryRun: false,
     };
     const rOpen = newRecord(
       {
@@ -276,5 +278,39 @@ describe('report module', () => {
     rOpen.verdict = '';
     const report = morningReport(summary, [rOpen]);
     expect(report).toContain('Still open: 1');
+  });
+
+  it('dry run report has DRY RUN paragraph', () => {
+    const summary: ShiftSummary = {
+      startedAt: '2026-12-23T01:00:00.000Z',
+      endsAt: '2026-12-23T05:00:00.000Z',
+      finishedAt: '2026-12-23T04:00:00.000Z',
+      runUrl: '',
+      targetRepo: 'repo',
+      backlogStart: 1,
+      backlogEnd: 1,
+      skipped: [],
+      handOvers: 0,
+      dryRun: true,
+    };
+    const report = morningReport(summary, []);
+    expect(report).toContain('**DRY RUN.** Nothing was pushed, nothing was scanned by SonarQube and nothing was merged.');
+  });
+
+  it('non-dry run report lacks DRY RUN paragraph', () => {
+    const summary: ShiftSummary = {
+      startedAt: '2026-12-23T01:00:00.000Z',
+      endsAt: '2026-12-23T05:00:00.000Z',
+      finishedAt: '2026-12-23T04:00:00.000Z',
+      runUrl: '',
+      targetRepo: 'repo',
+      backlogStart: 1,
+      backlogEnd: 1,
+      skipped: [],
+      handOvers: 0,
+      dryRun: false,
+    };
+    const report = morningReport(summary, []);
+    expect(report).not.toContain('DRY RUN');
   });
 });
