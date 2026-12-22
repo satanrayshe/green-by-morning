@@ -20,14 +20,24 @@ export const NEEDS_HUMAN_LABEL = 'needs-human';
 
 export function failedChecks(attempt: AttemptRecord): string[] {
   const failures: string[] = [];
-  if (attempt.tests !== 'pass') {
+  if (attempt.tests === 'fail') {
     failures.push("the project's tests fail");
+  } else if (attempt.tests === 'not run') {
+    failures.push("the project's tests were not run");
   }
+
   if (attempt.gate !== 'OK' && attempt.gate !== 'SKIPPED') {
-    failures.push(`the SonarQube quality gate is ${attempt.gate}`);
+    if (attempt.gate === 'NOT RUN') {
+      failures.push('the SonarQube quality gate was not run');
+    } else {
+      failures.push(`the SonarQube quality gate is ${attempt.gate}`);
+    }
   }
-  if (attempt.pins !== 'pass') {
+
+  if (attempt.pins === 'fail') {
     failures.push('recorded behaviour changed (pins fail)');
+  } else if (attempt.pins === 'not run') {
+    failures.push('the pins were not run');
   }
   return failures;
 }
@@ -110,10 +120,11 @@ async function settle(crew: Crew, record: IssueRecord, access: RepoAccess): Prom
     return;
   }
   if (!attemptPassed(crew, attempt)) {
-    refuse(
-      record,
-      `attempt ${attempt.n} of ${crew.settings.maxAttempts}: ${failedChecks(attempt).join('; ')}`
-    );
+    let reason = `attempt ${attempt.n} of ${crew.settings.maxAttempts}: ${failedChecks(attempt).join('; ')}`;
+    if (attempt.tests === 'not run' && attempt.failures.length > 0) {
+      reason = `attempt ${attempt.n} of ${crew.settings.maxAttempts}: ${attempt.failures.at(0)}`;
+    }
+    refuse(record, reason);
     return;
   }
   if (crew.settings.dryRun) {

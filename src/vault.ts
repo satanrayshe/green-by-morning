@@ -65,6 +65,7 @@ export async function ensureVault(crew: Crew, record: IssueRecord): Promise<{ ok
 export async function ensureFix(crew: Crew, record: IssueRecord): Promise<{ ok: boolean; error: string }> {
   const dir = fixDir(crew, record.id);
   const nodeModules = path.join(dir, 'node_modules');
+  let prepared = false;
   if (!fs.existsSync(nodeModules)) {
     const res = await prepareCheckout(crew.run, {
       repo: crew.settings.targetRepo,
@@ -75,9 +76,10 @@ export async function ensureFix(crew: Crew, record: IssueRecord): Promise<{ ok: 
     if (!res.ok) {
       return res;
     }
+    prepared = true;
   }
 
-  if (record.attempts.length > 0) {
+  if (prepared && record.attempts.length > 0) {
     const lastAttempt = record.attempts[record.attempts.length - 1];
     if (lastAttempt !== undefined) {
       const patch = patchFile(crew, record.id, lastAttempt.n);

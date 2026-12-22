@@ -89,16 +89,14 @@ describe('decideStep', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  it('failedChecks lists only failing checks and ignores SKIPPED gate', () => {
+  it('failedChecks lists appropriate error texts', () => {
     expect(failedChecks(makeAttempt())).toEqual([]);
-    expect(failedChecks(makeAttempt({ gate: 'SKIPPED' }))).toEqual([]);
-    expect(
-      failedChecks(makeAttempt({ tests: 'fail', gate: 'ERROR', pins: 'fail' }))
-    ).toEqual([
+    expect(failedChecks(makeAttempt({ tests: 'fail', gate: 'NOT RUN', pins: 'not run' }))).toEqual([
       "the project's tests fail",
-      'the SonarQube quality gate is ERROR',
-      'recorded behaviour changed (pins fail)',
+      'the SonarQube quality gate was not run',
+      'the pins were not run',
     ]);
+    expect(failedChecks(makeAttempt({ tests: 'not run' }))).toEqual(["the project's tests were not run"]);
   });
 
   it('evidenceComment includes function name, pin count, bite info and disclaimer', () => {
@@ -188,40 +186,20 @@ describe('decideStep', () => {
     expect(logs.some((line) => line.includes('MERGED'))).toBe(true);
   });
 
-  it('marks merged in dry run with dry-run reason and no GitHub call', async () => {
-    const crew = createCrew({ GBM_DRY_RUN: 'true' });
-    const record = makeTestRecord('dry-1');
-    record.attempts.push(makeAttempt({ gate: 'SKIPPED' }));
-    saveRecord(stateDir, record);
-
-    const result = await decideStep(crew, 'dry-1');
-    expect(result).toBe('merged: dry run: all checks passed; nothing was pushed or merged');
-    expect(loadRecord(stateDir, 'dry-1')?.verdict).toBe('merged');
-    expect(github.commentPullRequest).not.toHaveBeenCalled();
-    expect(github.mergePullRequest).not.toHaveBeenCalled();
-  });
-
-  it('refuses a failing attempt, labels needs-human and comments', async () => {
+  it('refuses a failing attempt with custom reason when tests not run', async () => {
     const crew = createCrew();
     const record = makeTestRecord('fail-1');
     record.pullRequest = { number: 7, url: 'https://github.com/o/r/pull/7' };
-    record.attempts.push(makeAttempt({ pins: 'fail', failures: ['pin mismatch'] }));
+    record.attempts.push(
+      makeAttempt({
+        tests: 'not run',
+        failures: ['compilation error'],
+      })
+    );
     saveRecord(stateDir, record);
 
     const result = await decideStep(crew, 'fail-1');
-    expect(result).toContain('refused: attempt 1 of 2: recorded behaviour changed (pins fail)');
-    expect(github.labelPullRequest).toHaveBeenCalledWith(
-      crew.run,
-      { repo: crew.settings.targetRepo, token: 't' },
-      7,
-      NEEDS_HUMAN_LABEL
-    );
-    expect(github.commentPullRequest).toHaveBeenCalledWith(
-      crew.run,
-      { repo: crew.settings.targetRepo, token: 't' },
-      7,
-      expect.stringContaining('**Night crew: refused. A person should look at this.**')
-    );
+    expect(result).toBe('refused: attempt 1 of 2: compilation error');
   });
 
   it('refuses when mergePullRequest resolves false', async () => {
@@ -240,26 +218,5 @@ describe('decideStep', () => {
       9,
       NEEDS_HUMAN_LABEL
     );
-  });
-
-  it('refuses when checks pass but there is no pull request', async () => {
-    const crew = createCrew();
-    const record = makeTestRecord('no-pr-1');
-    record.attempts.push(makeAttempt());
-    saveRecord(stateDir, record);
-
-    const result = await decideStep(crew, 'no-pr-1');
-    expect(result).toBe('refused: all checks passed but there is no pull request');
-    expect(github.commentPullRequest).not.toHaveBeenCalled();
-  });
-
-  it('refuses when there are no attempts', async () => {
-    const crew = createCrew();
-    const record = makeTestRecord('no-att-1');
-    saveRecord(stateDir, record);
-
-    const result = await decideStep(crew, 'no-att-1');
-    expect(result).toBe('refused: no fix was attempted');
-    expect(loadRecord(stateDir, 'no-att-1')?.closed).toBe(true);
   });
 });

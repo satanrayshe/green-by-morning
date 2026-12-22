@@ -306,7 +306,7 @@ describe('vault module', () => {
     expect(logCalls.some((l) => l.actor === 'fixer' && l.message.includes('removed a pins folder'))).toBe(true);
   });
 
-  it('ensureFix with no attempts applies nothing', async () => {
+  it('ensureFix on an existing checkout with one attempt and a saved patch file applies nothing', async () => {
     const record = newRecord(
       {
         id: 'iss-8',
@@ -319,6 +319,21 @@ describe('vault module', () => {
       },
       'shaABC'
     );
+    record.attempts.push({
+      n: 1,
+      requests: 5,
+      tests: 'pass',
+      pins: 'pass',
+      gate: 'pass',
+      failures: [],
+    });
+
+    const patch = patchFile(crew, record.id, 1);
+    fs.mkdirSync(path.dirname(patch), { recursive: true });
+    fs.writeFileSync(patch, 'diff content', 'utf8');
+
+    const fDir = fixDir(crew, record.id);
+    fs.mkdirSync(path.join(fDir, 'node_modules'), { recursive: true });
 
     const res = await ensureFix(crew, record);
     expect(res).toEqual({ ok: true, error: '' });
