@@ -1,24 +1,27 @@
 {
   "workflowRunId": "workflow_run_652c0c93-68b5-40fc-8dfa-fc04ff611e9c",
   "checkpoint": {
-    "id": "workflow_checkpoint_66cf1d41-9cea-4d30-b8ea-88a5942ab7e4",
+    "id": "workflow_checkpoint_57b73d2e-2d02-4587-af26-4618961ce3b2",
     "phase": "after_superstep",
-    "superstep": 1,
-    "createdAt": "2026-12-22T19:06:09.025Z",
+    "superstep": 2,
+    "createdAt": "2026-12-22T19:06:22.079Z",
     "completedNodeIds": [
       "input",
-      "step_pin"
+      "step_pin",
+      "step_bite"
     ],
     "scheduledNodeIds": [
       "input",
-      "step_pin"
+      "step_pin",
+      "step_bite"
     ],
     "matchedEdgeIds": [
       "input-step-pin",
-      "step-pin-step-bite"
+      "step-pin-step-bite",
+      "step-bite-step-fix"
     ],
     "nextNodeIds": [
-      "step_bite"
+      "step_fix"
     ],
     "state": {
       "input": {
@@ -38,6 +41,18 @@
           },
           "metadata": {
             "durationMs": 72316
+          }
+        },
+        "step_bite": {
+          "id": "tool_call_bb2fd2e8-5367-4450-9167-ceafaa948c26",
+          "name": "step_bite",
+          "ok": true,
+          "content": {
+            "step": "bite",
+            "summary": "39 of 49 changes noticed, score 79.59%"
+          },
+          "metadata": {
+            "durationMs": 13052
           }
         }
       },
@@ -88,6 +103,50 @@
             },
             "metadata": {
               "durationMs": 72316
+            }
+          }
+        },
+        {
+          "nodeId": "step_bite",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 2,
+          "startedAt": "2026-12-22T19:06:09.026Z",
+          "endedAt": "2026-12-22T19:06:22.079Z",
+          "input": {
+            "id": "tool_call_7b5c6cbd-ef72-4b99-a80c-86fc8a10c549",
+            "name": "step_pin",
+            "ok": true,
+            "content": {
+              "step": "pin",
+              "summary": "50 pins"
+            },
+            "metadata": {
+              "durationMs": 72316
+            }
+          },
+          "output": {
+            "id": "tool_call_bb2fd2e8-5367-4450-9167-ceafaa948c26",
+            "name": "step_bite",
+            "ok": true,
+            "content": {
+              "step": "bite",
+              "summary": "39 of 49 changes noticed, score 79.59%"
+            },
+            "metadata": {
+              "durationMs": 13052
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_bb2fd2e8-5367-4450-9167-ceafaa948c26",
+            "name": "step_bite",
+            "ok": true,
+            "content": {
+              "step": "bite",
+              "summary": "39 of 49 changes noticed, score 79.59%"
+            },
+            "metadata": {
+              "durationMs": 13052
             }
           }
         }
