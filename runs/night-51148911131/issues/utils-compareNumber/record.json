@@ -1,0 +1,33 @@
+{
+  "id": "utils-compareNumber",
+  "file": "src/utils.ts",
+  "functionName": "compareNumber",
+  "declaration": "export function compareNumber(a: string, b: string): 1 | 0 | -1 {",
+  "startLine": 172,
+  "endLine": 201,
+  "findings": [
+    {
+      "rule": "typescript:S3776",
+      "line": 172,
+      "message": "Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed."
+    },
+    {
+      "rule": "typescript:S3358",
+      "line": 197,
+      "message": "Extract this nested ternary operation into an independent statement."
+    },
+    {
+      "rule": "typescript:S3358",
+      "line": 200,
+      "message": "Extract this nested ternary operation into an independent statement."
+    }
+  ],
+  "baseSha": "de247460eb9d8e5efc862c0ff01e5cb2b52032b4",
+  "pinCases": 0,
+  "pinRequests": 0,
+  "strengthened": false,
+  "attempts": [],
+  "verdict": "",
+  "reason": "",
+  "closed": false
+}
