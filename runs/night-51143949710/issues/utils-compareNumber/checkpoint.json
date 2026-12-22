@@ -1,27 +1,30 @@
 {
   "workflowRunId": "workflow_run_652c0c93-68b5-40fc-8dfa-fc04ff611e9c",
   "checkpoint": {
-    "id": "workflow_checkpoint_57b73d2e-2d02-4587-af26-4618961ce3b2",
+    "id": "workflow_checkpoint_246c4c60-0c6c-4397-b598-cdf4852cea3f",
     "phase": "after_superstep",
-    "superstep": 2,
-    "createdAt": "2026-12-22T19:06:22.079Z",
+    "superstep": 3,
+    "createdAt": "2026-12-22T19:06:39.225Z",
     "completedNodeIds": [
       "input",
       "step_pin",
-      "step_bite"
+      "step_bite",
+      "step_fix"
     ],
     "scheduledNodeIds": [
       "input",
       "step_pin",
-      "step_bite"
+      "step_bite",
+      "step_fix"
     ],
     "matchedEdgeIds": [
       "input-step-pin",
       "step-pin-step-bite",
-      "step-bite-step-fix"
+      "step-bite-step-fix",
+      "step-fix-step-check"
     ],
     "nextNodeIds": [
-      "step_fix"
+      "step_check"
     ],
     "state": {
       "input": {
@@ -53,6 +56,18 @@
           },
           "metadata": {
             "durationMs": 13052
+          }
+        },
+        "step_fix": {
+          "id": "tool_call_37836390-6e2f-4cac-851b-84760c96f548",
+          "name": "step_fix",
+          "ok": true,
+          "content": {
+            "step": "fix",
+            "summary": "attempt 1: patch saved"
+          },
+          "metadata": {
+            "durationMs": 17144
           }
         }
       },
@@ -147,6 +162,50 @@
             },
             "metadata": {
               "durationMs": 13052
+            }
+          }
+        },
+        {
+          "nodeId": "step_fix",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 3,
+          "startedAt": "2026-12-22T19:06:22.080Z",
+          "endedAt": "2026-12-22T19:06:39.225Z",
+          "input": {
+            "id": "tool_call_bb2fd2e8-5367-4450-9167-ceafaa948c26",
+            "name": "step_bite",
+            "ok": true,
+            "content": {
+              "step": "bite",
+              "summary": "39 of 49 changes noticed, score 79.59%"
+            },
+            "metadata": {
+              "durationMs": 13052
+            }
+          },
+          "output": {
+            "id": "tool_call_37836390-6e2f-4cac-851b-84760c96f548",
+            "name": "step_fix",
+            "ok": true,
+            "content": {
+              "step": "fix",
+              "summary": "attempt 1: patch saved"
+            },
+            "metadata": {
+              "durationMs": 17144
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_37836390-6e2f-4cac-851b-84760c96f548",
+            "name": "step_fix",
+            "ok": true,
+            "content": {
+              "step": "fix",
+              "summary": "attempt 1: patch saved"
+            },
+            "metadata": {
+              "durationMs": 17144
             }
           }
         }

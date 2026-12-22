@@ -26,7 +26,16 @@
   "pinCases": 50,
   "pinRequests": 11,
   "strengthened": false,
-  "attempts": [],
+  "attempts": [
+    {
+      "n": 1,
+      "requests": 5,
+      "tests": "not run",
+      "pins": "not run",
+      "gate": "NOT RUN",
+      "failures": []
+    }
+  ],
   "verdict": "",
   "reason": "",
   "closed": false,
