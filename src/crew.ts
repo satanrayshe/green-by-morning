@@ -35,20 +35,46 @@ export function loadCheckpoint(file: string): SavedCheckpoint | undefined {
     const content = fs.readFileSync(file, "utf8");
     const parsed = JSON.parse(content);
     if (
-      typeof parsed === "object" &&
-      parsed !== null &&
-      typeof (parsed as SavedCheckpoint).workflowRunId === "string" &&
+      isObject(parsed) &&
+      typeof parsed["workflowRunId"] === "string" &&
       "checkpoint" in parsed &&
-      (parsed as SavedCheckpoint).checkpoint !== undefined &&
-      (parsed as SavedCheckpoint).checkpoint !== null &&
-      typeof (parsed as SavedCheckpoint).checkpoint === "object"
+      parsed["checkpoint"] !== undefined &&
+      parsed["checkpoint"] !== null &&
+      isObject(parsed["checkpoint"])
     ) {
-      return parsed as SavedCheckpoint;
+      return {
+        workflowRunId: parsed["workflowRunId"],
+        checkpoint: parsed["checkpoint"]
+      };
     }
     return undefined;
   } catch {
     return undefined;
   }
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function savedInput(checkpoint: unknown): { issue: string } | undefined {
+  if (!isObject(checkpoint)) return undefined;
+  const state = checkpoint["state"];
+  if (!isObject(state)) return undefined;
+  const input = state["input"];
+  if (!isObject(input)) return undefined;
+  const issue = input["issue"];
+  return typeof issue === "string" ? { issue } : undefined;
+}
+
+function errorText(output: unknown): string {
+  if (isObject(output)) {
+    const err = output["error"];
+    if (typeof err === "string") {
+      return err;
+    }
+  }
+  return "";
 }
 
 export function buildIssueWorkflow(
@@ -95,6 +121,8 @@ export function buildIssueWorkflow(
   return { workflow: wf, tools };
 }
 
+type ResumeOptions = NonNullable<Parameters<AgentWorkflowRunner["resume"]>[2]>;
+
 export async function runIssue(
   steps: readonly CrewStep[],
   issue: string,
@@ -105,58 +133,42 @@ export async function runIssue(
 
   const runner = new AgentWorkflowRunner({
     runtime: new OmegaRuntime({ tools }),
-    onEvent: (e: any) => {
-      if (e && e.kind === "workflow.checkpointed") {
-        saveCheckpoint(checkpointFile, {
-          workflowRunId: e.workflowRunId,
-          checkpoint: e.checkpoint
-        });
+    onEvent: (e) => {
+      if (isObject(e) && e["kind"] === "workflow.checkpointed") {
+        if (typeof e["workflowRunId"] === "string" && e["checkpoint"] !== undefined) {
+          saveCheckpoint(checkpointFile, {
+            workflowRunId: e["workflowRunId"],
+            checkpoint: e["checkpoint"]
+          });
+        }
       }
     }
   });
 
   const saved = loadCheckpoint(checkpointFile);
-  let result: any;
-  let resumed = false;
+  const resumed = saved !== undefined;
 
+  let inputObj = { issue };
   if (saved) {
-    resumed = true;
-    let inputObj = { issue };
-    if (
-      typeof saved.checkpoint === "object" &&
-      saved.checkpoint !== null &&
-      "state" in saved.checkpoint &&
-      typeof (saved.checkpoint as any).state === "object" &&
-      (saved.checkpoint as any).state !== null &&
-      "input" in (saved.checkpoint as any).state
-    ) {
-      const savedInput = (saved.checkpoint as any).state.input;
-      if (typeof savedInput === "object" && savedInput !== null && "issue" in savedInput) {
-        const issVal = (savedInput as any).issue;
-        if (typeof issVal === "string") {
-          inputObj = { issue: issVal };
-        }
-      }
+    const sInput = savedInput(saved.checkpoint);
+    if (sInput) {
+      inputObj = sInput;
     }
-    result = await runner.resume(workflow, { input: inputObj }, { checkpoint: saved.checkpoint as any });
-  } else {
-    resumed = false;
-    result = await runner.run(workflow, { input: { issue } });
   }
 
-  let status = typeof result?.status === "string" ? result.status : "unknown";
+  const result = resumed
+    ? await runner.resume(workflow, { input: inputObj }, { checkpoint: saved.checkpoint } as ResumeOptions)
+    : await runner.run(workflow, { input: { issue } });
+
+  let status = isObject(result) && typeof result["status"] === "string" ? result["status"] : "unknown";
   if (status === "succeeded") {
     status = "completed";
   }
 
   let errorStr = "";
-  const errVal = result?.error;
-  if (errVal !== undefined && errVal !== null) {
-    if (typeof errVal === "object" && "message" in errVal && typeof (errVal as any).message === "string") {
-      errorStr = (errVal as any).message;
-    } else {
-      errorStr = String(errVal);
-    }
+  if (isObject(result)) {
+    const output = result["output"];
+    errorStr = errorText(output);
   }
 
   return {

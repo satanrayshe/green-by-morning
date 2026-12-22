@@ -30,21 +30,21 @@ describe("crew", () => {
     const steps: CrewStep[] = [
       {
         id: "a",
-        run: async (issue) => {
+        run: async (issue: string) => {
           called.push("a:" + issue);
           return "resA";
         }
       },
       {
         id: "b",
-        run: async (issue) => {
+        run: async (issue: string) => {
           called.push("b:" + issue);
           return "resB";
         }
       },
       {
         id: "c",
-        run: async (issue) => {
+        run: async (issue: string) => {
           called.push("c:" + issue);
           return "resC";
         }
@@ -105,25 +105,25 @@ describe("crew", () => {
     const steps: CrewStep[] = [
       {
         id: "a",
-        run: async (issue) => {
+        run: async () => {
           called.push("a");
           return "a";
         }
       },
       {
         id: "b",
-        run: async (issue) => {
+        run: async () => {
           bCalls++;
           called.push("b");
           if (bCalls === 1) {
-            throw new Error("plug pulled");
+            throw new Error("plug pulled error message");
           }
           return "b";
         }
       },
       {
         id: "c",
-        run: async (issue) => {
+        run: async () => {
           called.push("c");
           return "c";
         }
@@ -135,7 +135,7 @@ describe("crew", () => {
 
     expect(res1.status).toBe("failed");
     expect(res1.resumed).toBe(false);
-    expect(res1.error).toContain("plug pulled");
+    expect(res1.error).toContain("plug pulled error message");
     expect(called).toEqual(["a", "b"]);
 
     // Second run
@@ -169,6 +169,31 @@ describe("crew", () => {
     expect(called).toEqual(["a", "a"]);
   });
 
+  it("a failed run's error text is the message of the thrown error and a completed run's error is empty", async () => {
+    const steps: CrewStep[] = [
+      {
+        id: "fail-step",
+        run: async () => {
+          throw new Error("specific task execution failed");
+        }
+      }
+    ];
+    const checkpointFile = path.join(tmpDir, "err.json");
+    const res = await runIssue(steps, "issue-err", checkpointFile, async () => {});
+    expect(res.status).toBe("failed");
+    expect(res.error).toContain("specific task execution failed");
+
+    const okSteps: CrewStep[] = [
+      {
+        id: "ok-step",
+        run: async () => "ok"
+      }
+    ];
+    const okCheckpointFile = path.join(tmpDir, "ok.json");
+    const okRes = await runIssue(okSteps, "issue-ok", okCheckpointFile, async () => {});
+    expect(okRes.status).toBe("completed");
+    expect(okRes.error).toBe("");
+  });
   it("loadCheckpoint returns undefined for missing file, broken JSON, '5', and non-workflowRunId object", async () => {
     const missing = path.join(tmpDir, "missing.json");
     expect(loadCheckpoint(missing)).toBeUndefined();
