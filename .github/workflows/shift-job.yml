@@ -1,0 +1,114 @@
+name: Shift job
+on: workflow_call
+inputs:
+  night_id:
+    required: true
+    type: string
+  part:
+    required: true
+    type: string
+  step_minutes:
+    required: true
+    type: string
+  minutes:
+    required: true
+    type: string
+  slot_minutes:
+    required: true
+    type: string
+  max_issues:
+    required: true
+    type: string
+  dry_run:
+    required: true
+    type: string
+  publish:
+    required: true
+    type: string
+secrets:
+  GEMINI_API_KEY:
+    required: false
+  SONAR_TOKEN:
+    required: false
+  NIGHT_TOKEN:
+    required: false
+permissions:
+  contents: write
+jobs:
+  shift:
+    name: "Shift part ${{ inputs.part }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      TIRION_HOME: /home/runner/tirion-home
+      TIRION_DISABLE_TELEMETRY: "1"
+      TIRION_DISABLE_TRACE_UPLOADS: "1"
+      TIRION_DISABLE_UPDATE_CHECK: "1"
+      NIGHT_ID: ${{ inputs.night_id }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+      - name: Set up Node 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Install Tirion (pinned version)
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh -s -- --no-app --version 0.5.0.983 --no-shell-update
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          mkdir -p "$TIRION_HOME/config"
+          cp .github/tirion/user-settings.toml "$TIRION_HOME/config/user-settings.toml"
+      - name: Tirion version
+        run: tirion --version
+      - name: Restore the night's state
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git config --global user.name "satanrayshe"
+          git config --global user.email "satanrayshe@gmail.com"
+          STATE="$RUNNER_TEMP/state"
+          if git ls-remote --exit-code --heads origin shift-state > /dev/null 2>&1; then
+            git clone --quiet --branch shift-state --single-branch "https://github.com/${GITHUB_REPOSITORY}.git" "$STATE"
+          else
+            mkdir -p "$STATE"
+            git -C "$STATE" init --quiet
+            git -C "$STATE" checkout --quiet --orphan shift-state
+            git -C "$STATE" remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+            echo "State of the night shifts, written by the crew while it works." > "$STATE/README.md"
+          fi
+          git -C "$STATE" config http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          echo "GBM_STATE_REPO_DIR=$STATE" >> "$GITHUB_ENV"
+          echo "GBM_STATE_DIR=$STATE/runs/$NIGHT_ID" >> "$GITHUB_ENV"
+          echo "GBM_WORK_DIR=$RUNNER_TEMP/gbm-work" >> "$GITHUB_ENV"
+      # The time limit is deliberate; when it cuts the process off, the next job resumes from the last checkpoint.
+      - name: "Work the shift (part ${{ inputs.part }})"
+        id: work
+        timeout-minutes: ${{ fromJSON(inputs.step_minutes) }}
+        continue-on-error: true
+        run: npx tsx src/cli.ts
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          NIGHT_TOKEN: ${{ secrets.NIGHT_TOKEN }}
+          GBM_STATE_BRANCH: shift-state
+          GBM_MINUTES: ${{ inputs.minutes }}
+          GBM_SLOT_MINUTES: ${{ inputs.slot_minutes }}
+          GBM_MAX_ISSUES: ${{ inputs.max_issues }}
+          GBM_DRY_RUN: ${{ inputs.dry_run }}
+          GBM_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      - name: Last lines of the night log
+        if: always()
+        run: tail -n 40 "$GBM_STATE_DIR/night-shift.log" || true
+      - name: Publish the night's evidence to main
+        if: ${{ always() && inputs.publish == 'true' }}
+        run: |
+          git -C "$GBM_STATE_REPO_DIR" pull --quiet --rebase origin shift-state || true
+          mkdir -p "runs/$NIGHT_ID"
+          rsync -a --exclude '*.events.jsonl' "$GBM_STATE_DIR/" "runs/$NIGHT_ID/"
+          if [ -f "runs/$NIGHT_ID/morning-report.md" ]; then cat "runs/$NIGHT_ID/morning-report.md" >> "$GITHUB_STEP_SUMMARY"; fi
+          git add "runs/$NIGHT_ID"
+          git commit --quiet -m "Night $NIGHT_ID: log, ledger, records, briefs and morning report" || echo "nothing to publish"
+          git push --quiet origin HEAD:main

@@ -1,0 +1,52 @@
+schema_version = 1
+
+[update]
+check_enabled = false
+self_update_enabled = false
+
+[telemetry]
+enabled = false
+
+[traces]
+uploads_enabled = false
+
+[feedback]
+uploads_enabled = false
+
+[provider_profiles.google]
+authentication = { primary = { source = "environment", name = "TIRION_GOOGLE_KEY" } }
+
+[model_profiles.lite35]
+provider_profile = "google"
+base_model = "gemini-3.5-flash-lite"
+
+[roles]
+build = "lite35"
+plan = "lite35"
+utility = "lite35"
+
+[routing]
+enabled = false
+judge_enabled = false
+
+[decision_model]
+enabled = false
+
+[subagents]
+enabled = false
+
+[memory]
+auto_save = false
+
+[session]
+auto_title = false
+prompt_suggestions = false
+
+[browser]
+enabled = false
+
+[computer_use]
+enabled = false
+
+[permissions]
+deny = ["Bash(git commit*)", "Bash(git add*)", "Bash(git push*)", "Bash(git reset*)", "Bash(git checkout*)"]
