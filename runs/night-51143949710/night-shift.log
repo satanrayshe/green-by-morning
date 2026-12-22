@@ -33,3 +33,5 @@
 00:40 IST (19:10 UTC)  foreman  stringify-stringifyArray: starting step decide
 00:40 IST (19:10 UTC)  gatekeeper  stringify-stringifyArray: MERGED: dry run: all checks passed; nothing was pushed or merged (14 model requests)
 00:44 IST (19:14 UTC)  foreman  picked up on a fresh machine (hand-over 2); the shift opened 2026-12-23 00:34 IST; 2 function(s) taken up so far
+00:44 IST (19:14 UTC)  foreman  the cap of 2 function(s) per night is reached
+00:49 IST (19:19 UTC)  patrol  on watch: main is at c749e50; 2 function(s) closed tonight; 8 finding(s) open at the last scan; next work no earlier than 2026-12-23 00:52 IST
