@@ -220,7 +220,7 @@ export async function finishShift(
     backlogEnd: shift.backlogNow,
     skipped: shift.skipped,
     handOvers: shift.handOvers,
-    dryRun: shift.dryRun,
+    dryRun: s.dryRun,
   };
 
   const text = morningReport(summary, records);
@@ -230,7 +230,7 @@ export async function finishShift(
 
   const merged = records.filter((r) => r.verdict === 'merged').length;
   const refused = records.filter((r) => r.verdict === 'refused').length;
-  const drySuffix = shift.dryRun ? ' (dry run: nothing was pushed, scanned or merged)' : '';
+  const drySuffix = s.dryRun ? ' (dry run: nothing was pushed, scanned or merged)' : '';
   crew.log(
     'reporter',
     `morning report written: ${merged} merged, ${refused} refused, findings ${shift.backlogStart} -> ${shift.backlogNow}${drySuffix}`

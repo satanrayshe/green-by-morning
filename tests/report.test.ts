@@ -136,6 +136,7 @@ describe('report module', () => {
       backlogEnd: 3,
       skipped: ['skipped item'],
       handOvers: 1,
+      dryRun: false,
     };
 
     const r1 = newRecord(
