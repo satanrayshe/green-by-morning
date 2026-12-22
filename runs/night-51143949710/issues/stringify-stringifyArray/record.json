@@ -1,0 +1,40 @@
+{
+  "id": "stringify-stringifyArray",
+  "file": "src/stringify.ts",
+  "functionName": "stringifyArray",
+  "declaration": "function stringifyArray(array: Array<unknown>, indent: string | undefined): string {",
+  "startLine": 119,
+  "endLine": 151,
+  "findings": [
+    {
+      "rule": "typescript:S3776",
+      "line": 119,
+      "message": "Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed."
+    }
+  ],
+  "baseSha": "c749e50d48dca12f0d5bc5ee43dd27d834824903",
+  "pinCases": 50,
+  "pinRequests": 10,
+  "strengthened": false,
+  "attempts": [
+    {
+      "n": 1,
+      "requests": 4,
+      "tests": "pass",
+      "pins": "pass",
+      "gate": "SKIPPED",
+      "failures": []
+    }
+  ],
+  "verdict": "merged",
+  "reason": "dry run: all checks passed; nothing was pushed or merged",
+  "closed": true,
+  "bite": {
+    "total": 51,
+    "killed": 44,
+    "survived": 6,
+    "timedOut": 1,
+    "noCoverage": 0,
+    "score": 88.24
+  }
+}
