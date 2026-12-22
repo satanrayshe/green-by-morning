@@ -4,10 +4,11 @@
   "finishedAt": "",
   "runUrl": "https://github.com/satanrayshe/green-by-morning/actions/runs/51143949710",
   "attempted": [
-    "utils-compareNumber"
+    "utils-compareNumber",
+    "stringify-stringifyArray"
   ],
-  "current": "",
-  "currentStartedAt": "2026-12-22T19:04:56.686Z",
+  "current": "stringify-stringifyArray",
+  "currentStartedAt": "2026-12-22T19:09:44.215Z",
   "backlogStart": 8,
   "backlogNow": 8,
   "skipped": [],
