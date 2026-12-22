@@ -1,37 +1,38 @@
 name: Shift job
-on: workflow_call
-inputs:
-  night_id:
-    required: true
-    type: string
-  part:
-    required: true
-    type: string
-  step_minutes:
-    required: true
-    type: string
-  minutes:
-    required: true
-    type: string
-  slot_minutes:
-    required: true
-    type: string
-  max_issues:
-    required: true
-    type: string
-  dry_run:
-    required: true
-    type: string
-  publish:
-    required: true
-    type: string
-secrets:
-  GEMINI_API_KEY:
-    required: false
-  SONAR_TOKEN:
-    required: false
-  NIGHT_TOKEN:
-    required: false
+on:
+  workflow_call:
+    inputs:
+      night_id:
+        required: true
+        type: string
+      part:
+        required: true
+        type: string
+      step_minutes:
+        required: true
+        type: string
+      minutes:
+        required: true
+        type: string
+      slot_minutes:
+        required: true
+        type: string
+      max_issues:
+        required: true
+        type: string
+      dry_run:
+        required: true
+        type: string
+      publish:
+        required: true
+        type: string
+    secrets:
+      GEMINI_API_KEY:
+        required: false
+      SONAR_TOKEN:
+        required: false
+      NIGHT_TOKEN:
+        required: false
 permissions:
   contents: write
 jobs:
@@ -102,7 +103,7 @@ jobs:
       - name: Last lines of the night log
         if: always()
         run: tail -n 40 "$GBM_STATE_DIR/night-shift.log" || true
-      - name: Publish the night's evidence to main
+      - name: Publish the night's evidence
         if: ${{ always() && inputs.publish == 'true' }}
         run: |
           git -C "$GBM_STATE_REPO_DIR" pull --quiet --rebase origin shift-state || true
@@ -111,4 +112,4 @@ jobs:
           if [ -f "runs/$NIGHT_ID/morning-report.md" ]; then cat "runs/$NIGHT_ID/morning-report.md" >> "$GITHUB_STEP_SUMMARY"; fi
           git add "runs/$NIGHT_ID"
           git commit --quiet -m "Night $NIGHT_ID: log, ledger, records, briefs and morning report" || echo "nothing to publish"
-          git push --quiet origin HEAD:main
+          git push --quiet origin "HEAD:${GITHUB_REF_NAME}"
