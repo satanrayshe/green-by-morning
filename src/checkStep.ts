@@ -1,13 +1,11 @@
-import * as fs from 'node:fs';
-import * as path from 'node:path';
 import type { Crew } from './context.js';
 import type { IssueRecord, AttemptRecord } from './issue.js';
 import { loadRecord, saveRecord, lastAttempt } from './issue.js';
 import { vaultDir, fixDir, patchFile, ensureVault, ensureFix, runPins } from './vault.js';
 import { restoreFiles, applyPatch } from './checkout.js';
 import { pushBranch, openPullRequest } from './github.js';
-import { scanAndGate } from './gate.js';
-import { LCOV_PATH, COVERAGE_ARGS } from './scout.js';
+import { scanAndGate, type GateOutcome } from './gate.js';
+import { LCOV_PATH, COVERAGE_ARGS, SCAN_EXTRA_ARGS } from './scout.js';
 import { retryFix } from './fixStep.js';
 import { tail } from './exec.js';
 
@@ -31,7 +29,6 @@ export async function checkTests(crew: Crew, record: IssueRecord, attempt: Attem
 export async function checkPins(crew: Crew, record: IssueRecord, attempt: AttemptRecord): Promise<void> {
   const vaultRes = await ensureVault(crew, record);
   const vDir = vaultDir(crew, record.id);
-  const fDir = fixDir(crew, record.id);
 
   if (!vaultRes.ok) {
     attempt.pins = 'fail';
@@ -61,6 +58,18 @@ export async function checkPins(crew: Crew, record: IssueRecord, attempt: Attemp
         `Behaviour changed for recorded case ${text} (in such a message the value after "to deeply equal" or "to equal" is the ORIGINAL result, which is the required one)`
       );
     }
+  }
+}
+
+function recordGateOutcome(attempt: AttemptRecord, outcome: GateOutcome): void {
+  attempt.gate = outcome.status;
+  if (outcome.status === 'OK') {
+    return;
+  }
+  const failedText = outcome.failed.join('; ') || outcome.error || 'no detail';
+  attempt.failures.push(`SonarQube quality gate ${outcome.status}: ${failedText}`);
+  for (const f of outcome.findings.slice(0, 5)) {
+    attempt.failures.push(`SonarQube finding ${f.rule} at ${f.file}:${f.line}: ${f.message}`);
   }
 }
 
@@ -105,18 +114,7 @@ export async function checkGate(crew: Crew, record: IssueRecord, attempt: Attemp
     extraArgs: SCAN_EXTRA_ARGS,
   });
 
-  attempt.gate = outcome.status;
-  if (outcome.status !== 'OK') {
-    const failedText = outcome.failed.join('; ') || outcome.error || 'no detail';
-    attempt.failures.push(`SonarQube quality gate ${outcome.status}: ${failedText}`);
-    const limit = Math.min(outcome.findings.length, 5);
-    for (let i = 0; i < limit; i++) {
-      const f = outcome.findings[i];
-      if (f !== undefined) {
-        attempt.failures.push(`SonarQube finding ${f.rule} at ${f.file}:${f.line}: ${f.message}`);
-      }
-    }
-  }
+  recordGateOutcome(attempt, outcome);
 }
 
 export function attemptPassed(crew: Crew, attempt: AttemptRecord): boolean {
@@ -169,9 +167,6 @@ export async function checkStep(crew: Crew, id: string): Promise<string> {
       return `attempt ${attempt.n} failed; no retries left`;
     }
 
-    const nextAttempt = await retryFix(crew, record, attempt.failures);
-    if (!nextAttempt) {
-      return `attempt ${attempt.n} failed; no retries left`;
-    }
+    await retryFix(crew, record, attempt.failures);
   }
 }

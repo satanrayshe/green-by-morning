@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { settingsFromEnv } from '../src/context.js';
-import { newRecord, saveRecord } from '../src/issue.js';
+import { newRecord, saveRecord, loadRecord } from '../src/issue.js';
 import { branchName, attemptPassed, checkStep } from '../src/checkStep.js';
 import * as vault from '../src/vault.js';
 import * as checkout from '../src/checkout.js';
@@ -71,7 +71,7 @@ describe('checkStep', () => {
     vi.mocked(vault.ensureVault).mockResolvedValue({ ok: true, error: '' });
     vi.mocked(vault.ensureFix).mockResolvedValue({ ok: true, error: '' });
     vi.mocked(vault.runPins).mockResolvedValue({ ok: true, passed: 10, failed: 0, failures: [] });
-    vi.mocked(checkout.restoreFiles).mockResolvedValue();
+    vi.mocked(checkout.restoreFiles).mockResolvedValue(true);
     vi.mocked(checkout.applyPatch).mockResolvedValue(true);
     vi.mocked(github.pushBranch).mockResolvedValue({ ok: true, error: '' });
     vi.mocked(github.openPullRequest).mockResolvedValue({ number: 4, url: 'https://github.com/o/r/pull/4' });
@@ -96,7 +96,7 @@ describe('checkStep', () => {
     const crew = {
       settings,
       run: async () => ({ code: 0, stdout: 'ok', stderr: '', timedOut: false }),
-      fetchFn: async () => ({ ok: true, json: async () => ({}) } as Response),
+      fetchFn: async () => ({ ok: true, status: 200, json: async () => ({}) }),
       sleep: async () => {},
       now: () => new Date(),
       log: () => {},
@@ -140,7 +140,7 @@ describe('checkStep', () => {
     const crew = {
       settings,
       run: async () => ({ code: 0, stdout: '', stderr: '', timedOut: false }),
-      fetchFn: async () => ({ ok: true, json: async () => ({}) } as Response),
+      fetchFn: async () => ({ ok: true, status: 200, json: async () => ({}) }),
       sleep: async () => {},
       now: () => new Date(),
       log: () => {},
@@ -154,7 +154,7 @@ describe('checkStep', () => {
     const crew = {
       settings,
       run: async () => ({ code: 0, stdout: '', stderr: '', timedOut: false }),
-      fetchFn: async () => ({ ok: true, json: async () => ({}) } as Response),
+      fetchFn: async () => ({ ok: true, status: 200, json: async () => ({}) }),
       sleep: async () => {},
       now: () => new Date(),
       log: () => {},
@@ -172,7 +172,7 @@ describe('checkStep', () => {
     const crew = {
       settings,
       run: async () => ({ code: 0, stdout: '', stderr: '', timedOut: false }),
-      fetchFn: async () => ({ ok: true, json: async () => ({}) } as Response),
+      fetchFn: async () => ({ ok: true, status: 200, json: async () => ({}) }),
       sleep: async () => {},
       now: () => new Date(),
       log: () => {},
@@ -188,19 +188,19 @@ describe('checkStep', () => {
     const settings = settingsFromEnv({
       GBM_STATE_DIR: stateDir,
       GBM_WORK_DIR: workDir,
-      GBM_MAX_ATTEMPTS: 1,
+      GBM_MAX_ATTEMPTS: '1',
       NIGHT_TOKEN: 't',
       SONAR_TOKEN: 's',
     });
     const crew = {
       settings,
       run: async (_cmd: string, args: readonly string[]) => {
-        if (args.includes('coverage') || args.includes('test')) {
+        if (args.includes('--coverage') || args.includes('vitest')) {
           return { code: 1, stdout: 'test failure output', stderr: '', timedOut: false };
         }
         return { code: 0, stdout: 'ok', stderr: '', timedOut: false };
       },
-      fetchFn: async () => ({ ok: true, json: async () => ({}) } as Response),
+      fetchFn: async () => ({ ok: true, status: 200, json: async () => ({}) }),
       sleep: async () => {},
       now: () => new Date(),
       log: () => {},
@@ -233,14 +233,14 @@ describe('checkStep', () => {
     const settings = settingsFromEnv({
       GBM_STATE_DIR: stateDir,
       GBM_WORK_DIR: workDir,
-      GBM_MAX_ATTEMPTS: 1,
+      GBM_MAX_ATTEMPTS: '1',
       NIGHT_TOKEN: 't',
       SONAR_TOKEN: 's',
     });
     const crew = {
       settings,
       run: async () => ({ code: 0, stdout: 'ok', stderr: '', timedOut: false }),
-      fetchFn: async () => ({ ok: true, json: async () => ({}) } as Response),
+      fetchFn: async () => ({ ok: true, status: 200, json: async () => ({}) }),
       sleep: async () => {},
       now: () => new Date(),
       log: () => {},
@@ -267,20 +267,20 @@ describe('checkStep', () => {
     vi.mocked(gate.scanAndGate).mockResolvedValue({
       status: 'ERROR',
       failed: ['security_rating'],
-      findings: [{ rule: 'rule1', line: 10, message: 'bad' }],
+      findings: [{ key: 'k1', rule: 'rule1', file: 'a.ts', line: 10, message: 'bad' }],
       error: '',
     });
     const settings = settingsFromEnv({
       GBM_STATE_DIR: stateDir,
       GBM_WORK_DIR: workDir,
-      GBM_MAX_ATTEMPTS: 1,
+      GBM_MAX_ATTEMPTS: '1',
       NIGHT_TOKEN: 't',
       SONAR_TOKEN: 's',
     });
     const crew = {
       settings,
       run: async () => ({ code: 0, stdout: 'ok', stderr: '', timedOut: false }),
-      fetchFn: async () => ({ ok: true, json: async () => ({}) } as Response),
+      fetchFn: async () => ({ ok: true, status: 200, json: async () => ({}) }),
       sleep: async () => {},
       now: () => new Date(),
       log: () => {},
@@ -313,7 +313,7 @@ describe('checkStep', () => {
     const crew = {
       settings,
       run: async () => ({ code: 0, stdout: 'ok', stderr: '', timedOut: false }),
-      fetchFn: async () => ({ ok: true, json: async () => ({}) } as Response),
+      fetchFn: async () => ({ ok: true, status: 200, json: async () => ({}) }),
       sleep: async () => {},
       now: () => new Date(),
       log: () => {},
@@ -341,14 +341,14 @@ describe('checkStep', () => {
     const settings = settingsFromEnv({
       GBM_STATE_DIR: stateDir,
       GBM_WORK_DIR: workDir,
-      GBM_MAX_ATTEMPTS: 1,
+      GBM_MAX_ATTEMPTS: '1',
       NIGHT_TOKEN: 't',
       SONAR_TOKEN: 's',
     });
     const crew = {
       settings,
       run: async () => ({ code: 0, stdout: 'ok', stderr: '', timedOut: false }),
-      fetchFn: async () => ({ ok: true, json: async () => ({}) } as Response),
+      fetchFn: async () => ({ ok: true, status: 200, json: async () => ({}) }),
       sleep: async () => {},
       now: () => new Date(),
       log: () => {},
@@ -388,7 +388,7 @@ describe('checkStep', () => {
     const settings = settingsFromEnv({
       GBM_STATE_DIR: stateDir,
       GBM_WORK_DIR: workDir,
-      GBM_MAX_ATTEMPTS: 2,
+      GBM_MAX_ATTEMPTS: '2',
       NIGHT_TOKEN: 't',
       SONAR_TOKEN: 's',
     });
@@ -403,7 +403,7 @@ describe('checkStep', () => {
         }
         return { code: 0, stdout: 'ok', stderr: '', timedOut: false };
       },
-      fetchFn: async () => ({ ok: true, json: async () => ({}) } as Response),
+      fetchFn: async () => ({ ok: true, status: 200, json: async () => ({}) }),
       sleep: async () => {},
       now: () => new Date(),
       log: () => {},
@@ -431,7 +431,7 @@ describe('checkStep', () => {
     const crew = {
       settings,
       run: async () => ({ code: 0, stdout: '', stderr: '', timedOut: false }),
-      fetchFn: async () => ({ ok: true, json: async () => ({}) } as Response),
+      fetchFn: async () => ({ ok: true, status: 200, json: async () => ({}) }),
       sleep: async () => {},
       now: () => new Date(),
       log: () => {},
