@@ -22,6 +22,10 @@ on:
         default: "false"
         description: "true = push nothing, open no pull request, run no scan"
         type: string
+      model:
+        default: "gemini-3.5-flash-lite"
+        description: "the model Tirion uses during this shift"
+        type: string
 permissions:
   contents: write
 concurrency:
@@ -39,6 +43,7 @@ jobs:
       slot_minutes: ${{ inputs.slot_minutes }}
       max_issues: ${{ inputs.max_issues }}
       dry_run: ${{ inputs.dry_run }}
+      model: ${{ inputs.model }}
       publish: "false"
   second:
     needs: first
@@ -53,6 +58,7 @@ jobs:
       slot_minutes: ${{ inputs.slot_minutes }}
       max_issues: ${{ inputs.max_issues }}
       dry_run: ${{ inputs.dry_run }}
+      model: ${{ inputs.model }}
       publish: "false"
   third:
     needs: second
@@ -67,4 +73,5 @@ jobs:
       slot_minutes: ${{ inputs.slot_minutes }}
       max_issues: ${{ inputs.max_issues }}
       dry_run: ${{ inputs.dry_run }}
+      model: ${{ inputs.model }}
       publish: "true"

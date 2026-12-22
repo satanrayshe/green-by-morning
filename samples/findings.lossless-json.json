@@ -1,0 +1,58 @@
+[
+ {
+  "key": "local-1",
+  "rule": "typescript:S3776",
+  "file": "src/parse.ts",
+  "line": 43,
+  "message": "Refactor this function to reduce its Cognitive Complexity from 25 to the 15 allowed."
+ },
+ {
+  "key": "local-2",
+  "rule": "typescript:S3776",
+  "file": "src/parse.ts",
+  "line": 162,
+  "message": "Refactor this function to reduce its Cognitive Complexity from 26 to the 15 allowed."
+ },
+ {
+  "key": "local-3",
+  "rule": "typescript:S3776",
+  "file": "src/stringify.ts",
+  "line": 55,
+  "message": "Refactor this function to reduce its Cognitive Complexity from 20 to the 15 allowed."
+ },
+ {
+  "key": "local-4",
+  "rule": "typescript:S3776",
+  "file": "src/stringify.ts",
+  "line": 119,
+  "message": "Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed."
+ },
+ {
+  "key": "local-5",
+  "rule": "typescript:S3776",
+  "file": "src/stringify.ts",
+  "line": 156,
+  "message": "Refactor this function to reduce its Cognitive Complexity from 25 to the 15 allowed."
+ },
+ {
+  "key": "local-6",
+  "rule": "typescript:S3776",
+  "file": "src/utils.ts",
+  "line": 172,
+  "message": "Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed."
+ },
+ {
+  "key": "local-7",
+  "rule": "typescript:S3358",
+  "file": "src/utils.ts",
+  "line": 197,
+  "message": "Extract this nested ternary operation into an independent statement."
+ },
+ {
+  "key": "local-8",
+  "rule": "typescript:S3358",
+  "file": "src/utils.ts",
+  "line": 200,
+  "message": "Extract this nested ternary operation into an independent statement."
+ }
+]

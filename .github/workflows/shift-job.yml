@@ -26,6 +26,9 @@ on:
       publish:
         required: true
         type: string
+      model:
+        required: true
+        type: string
     secrets:
       GEMINI_API_KEY:
         required: false
@@ -99,6 +102,8 @@ jobs:
           GBM_SLOT_MINUTES: ${{ inputs.slot_minutes }}
           GBM_MAX_ISSUES: ${{ inputs.max_issues }}
           GBM_DRY_RUN: ${{ inputs.dry_run }}
+          GBM_MODEL: ${{ inputs.model }}
+          GBM_FINDINGS_FILE: ${{ inputs.dry_run == 'true' && format('{0}/samples/findings.lossless-json.json', github.workspace) || '' }}
           GBM_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       - name: Last lines of the night log
         if: always()
