@@ -1,0 +1,330 @@
+{
+  "workflowRunId": "workflow_run_f9c29fbb-081e-4521-bbf5-f914e9ffc671",
+  "checkpoint": {
+    "id": "workflow_checkpoint_b3e2da89-a938-483c-8528-1da0bbe548df",
+    "phase": "finished",
+    "superstep": 6,
+    "createdAt": "2026-12-22T19:42:54.442Z",
+    "completedNodeIds": [
+      "input",
+      "step_pin",
+      "step_bite",
+      "step_fix",
+      "step_check",
+      "step_decide",
+      "final"
+    ],
+    "scheduledNodeIds": [
+      "input",
+      "step_pin",
+      "step_bite",
+      "step_fix",
+      "step_check",
+      "step_decide",
+      "final"
+    ],
+    "matchedEdgeIds": [
+      "input-step-pin",
+      "step-pin-step-bite",
+      "step-bite-step-fix",
+      "step-fix-step-check",
+      "step-check-step-decide",
+      "step-decide-final"
+    ],
+    "nextNodeIds": [],
+    "state": {
+      "input": {
+        "issue": "utils-compareNumber"
+      },
+      "nodes": {
+        "input": {
+          "issue": "utils-compareNumber"
+        },
+        "step_pin": {
+          "id": "tool_call_aff91276-5893-4871-a8c8-f98e355244be",
+          "name": "step_pin",
+          "ok": true,
+          "content": {
+            "step": "pin",
+            "summary": "39 pins"
+          },
+          "metadata": {
+            "durationMs": 23977
+          }
+        },
+        "step_bite": {
+          "id": "tool_call_de5db74d-69db-4ce2-9a6e-814d7db00fa3",
+          "name": "step_bite",
+          "ok": true,
+          "content": {
+            "step": "bite",
+            "summary": "36 of 49 changes noticed, score 73.47%"
+          },
+          "metadata": {
+            "durationMs": 9434
+          }
+        },
+        "step_fix": {
+          "id": "tool_call_2aad6e8b-f2fd-428b-be94-d3422cef9e3c",
+          "name": "step_fix",
+          "ok": true,
+          "content": {
+            "step": "fix",
+            "summary": "attempt 1: patch saved"
+          },
+          "metadata": {
+            "durationMs": 20068
+          }
+        },
+        "step_check": {
+          "id": "tool_call_6ce309c5-21ad-426f-8963-6a293726fe6e",
+          "name": "step_check",
+          "ok": true,
+          "content": {
+            "step": "check",
+            "summary": "attempt 1 passed all three checks"
+          },
+          "metadata": {
+            "durationMs": 8328
+          }
+        },
+        "step_decide": {
+          "id": "tool_call_3dd23780-ba66-48b7-b9d2-5407bd410025",
+          "name": "step_decide",
+          "ok": true,
+          "content": {
+            "step": "decide",
+            "summary": "merged: dry run: all checks passed; nothing was pushed or merged"
+          },
+          "metadata": {
+            "durationMs": 1400
+          }
+        },
+        "final": {
+          "step": "decide",
+          "summary": "merged: dry run: all checks passed; nothing was pushed or merged"
+        }
+      },
+      "steps": [
+        {
+          "nodeId": "input",
+          "kind": "input",
+          "status": "succeeded",
+          "superstep": 0,
+          "startedAt": "2026-12-22T19:40:46.793Z",
+          "endedAt": "2026-12-22T19:40:46.795Z",
+          "input": {
+            "issue": "utils-compareNumber"
+          },
+          "output": {
+            "issue": "utils-compareNumber"
+          }
+        },
+        {
+          "nodeId": "step_pin",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 1,
+          "startedAt": "2026-12-22T19:40:46.797Z",
+          "endedAt": "2026-12-22T19:41:10.776Z",
+          "input": {
+            "issue": "utils-compareNumber"
+          },
+          "output": {
+            "id": "tool_call_aff91276-5893-4871-a8c8-f98e355244be",
+            "name": "step_pin",
+            "ok": true,
+            "content": {
+              "step": "pin",
+              "summary": "39 pins"
+            },
+            "metadata": {
+              "durationMs": 23977
+            }
+          }
+        },
+        {
+          "nodeId": "step_bite",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 2,
+          "startedAt": "2026-12-22T19:41:10.776Z",
+          "endedAt": "2026-12-22T19:41:20.211Z",
+          "input": {
+            "id": "tool_call_aff91276-5893-4871-a8c8-f98e355244be",
+            "name": "step_pin",
+            "ok": true,
+            "content": {
+              "step": "pin",
+              "summary": "39 pins"
+            },
+            "metadata": {
+              "durationMs": 23977
+            }
+          },
+          "output": {
+            "id": "tool_call_de5db74d-69db-4ce2-9a6e-814d7db00fa3",
+            "name": "step_bite",
+            "ok": true,
+            "content": {
+              "step": "bite",
+              "summary": "36 of 49 changes noticed, score 73.47%"
+            },
+            "metadata": {
+              "durationMs": 9434
+            }
+          }
+        },
+        {
+          "nodeId": "step_fix",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 3,
+          "startedAt": "2026-12-22T19:42:24.637Z",
+          "endedAt": "2026-12-22T19:42:44.709Z",
+          "input": {
+            "id": "tool_call_de5db74d-69db-4ce2-9a6e-814d7db00fa3",
+            "name": "step_bite",
+            "ok": true,
+            "content": {
+              "step": "bite",
+              "summary": "36 of 49 changes noticed, score 73.47%"
+            },
+            "metadata": {
+              "durationMs": 9434
+            }
+          },
+          "output": {
+            "id": "tool_call_2aad6e8b-f2fd-428b-be94-d3422cef9e3c",
+            "name": "step_fix",
+            "ok": true,
+            "content": {
+              "step": "fix",
+              "summary": "attempt 1: patch saved"
+            },
+            "metadata": {
+              "durationMs": 20068
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_2aad6e8b-f2fd-428b-be94-d3422cef9e3c",
+            "name": "step_fix",
+            "ok": true,
+            "content": {
+              "step": "fix",
+              "summary": "attempt 1: patch saved"
+            },
+            "metadata": {
+              "durationMs": 20068
+            }
+          }
+        },
+        {
+          "nodeId": "step_check",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 4,
+          "startedAt": "2026-12-22T19:42:44.710Z",
+          "endedAt": "2026-12-22T19:42:53.039Z",
+          "input": {
+            "id": "tool_call_2aad6e8b-f2fd-428b-be94-d3422cef9e3c",
+            "name": "step_fix",
+            "ok": true,
+            "content": {
+              "step": "fix",
+              "summary": "attempt 1: patch saved"
+            },
+            "metadata": {
+              "durationMs": 20068
+            }
+          },
+          "output": {
+            "id": "tool_call_6ce309c5-21ad-426f-8963-6a293726fe6e",
+            "name": "step_check",
+            "ok": true,
+            "content": {
+              "step": "check",
+              "summary": "attempt 1 passed all three checks"
+            },
+            "metadata": {
+              "durationMs": 8328
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_6ce309c5-21ad-426f-8963-6a293726fe6e",
+            "name": "step_check",
+            "ok": true,
+            "content": {
+              "step": "check",
+              "summary": "attempt 1 passed all three checks"
+            },
+            "metadata": {
+              "durationMs": 8328
+            }
+          }
+        },
+        {
+          "nodeId": "step_decide",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 5,
+          "startedAt": "2026-12-22T19:42:53.040Z",
+          "endedAt": "2026-12-22T19:42:54.440Z",
+          "input": {
+            "id": "tool_call_6ce309c5-21ad-426f-8963-6a293726fe6e",
+            "name": "step_check",
+            "ok": true,
+            "content": {
+              "step": "check",
+              "summary": "attempt 1 passed all three checks"
+            },
+            "metadata": {
+              "durationMs": 8328
+            }
+          },
+          "output": {
+            "id": "tool_call_3dd23780-ba66-48b7-b9d2-5407bd410025",
+            "name": "step_decide",
+            "ok": true,
+            "content": {
+              "step": "decide",
+              "summary": "merged: dry run: all checks passed; nothing was pushed or merged"
+            },
+            "metadata": {
+              "durationMs": 1400
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_3dd23780-ba66-48b7-b9d2-5407bd410025",
+            "name": "step_decide",
+            "ok": true,
+            "content": {
+              "step": "decide",
+              "summary": "merged: dry run: all checks passed; nothing was pushed or merged"
+            },
+            "metadata": {
+              "durationMs": 1400
+            }
+          }
+        },
+        {
+          "nodeId": "final",
+          "kind": "output",
+          "status": "succeeded",
+          "superstep": 6,
+          "startedAt": "2026-12-22T19:42:54.440Z",
+          "endedAt": "2026-12-22T19:42:54.441Z",
+          "input": {
+            "step": "decide",
+            "summary": "merged: dry run: all checks passed; nothing was pushed or merged"
+          },
+          "output": {
+            "step": "decide",
+            "summary": "merged: dry run: all checks passed; nothing was pushed or merged"
+          }
+        }
+      ]
+    },
+    "graphFingerprint": "11d64fede9a760ee7b9c16f82d4c587ce9878975cb517d6f199da51b615c1c1a"
+  }
+}
