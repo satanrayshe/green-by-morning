@@ -519,12 +519,11 @@ describe('vault module', () => {
           fs.writeFileSync(
             resPath!,
             JSON.stringify({
-              ok: true,
-              exitCode: 0,
-              requests: 5,
-              status: 'completed',
-              stopReason: 'done',
-              finalText: 'ok',
+              outcome: { status: 'completed' },
+              exit_code: 0,
+              stop_reason: 'end_turn',
+              final_text: 'done',
+              model_steps: 5,
             }),
             'utf8'
           );
