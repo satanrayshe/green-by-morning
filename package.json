@@ -13,6 +13,10 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage"
   },
+  "dependencies": {
+    "@future-agi/omega-core": "1.4.2",
+    "@future-agi/omega-sdk": "1.4.2"
+  },
   "devDependencies": {
     "typescript": "7.0.2",
     "vitest": "5.1.2",
