@@ -83,7 +83,7 @@ jobs:
           git config --global user.name "satanrayshe"
           git config --global user.email "satanrayshe@gmail.com"
           STATE="$RUNNER_TEMP/state"
-          if git ls-remote --exit-code --heads origin shift-state > /dev/null 2>&1; then
+          if git ls-remote --exit-code --heads "https://github.com/${GITHUB_REPOSITORY}.git" shift-state > /dev/null 2>&1; then
             git clone --quiet --branch shift-state --single-branch "https://github.com/${GITHUB_REPOSITORY}.git" "$STATE"
           else
             mkdir -p "$STATE"
