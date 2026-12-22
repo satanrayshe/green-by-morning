@@ -12,3 +12,5 @@
 00:58 IST (19:28 UTC)  tirion  utils-compareNumber: session fix-1 started (limit 25 model requests)
 00:59 IST (19:29 UTC)  tirion  utils-compareNumber: session fix-1 ended: completed, 6 model requests, 32 s
 00:59 IST (19:29 UTC)  foreman  utils-compareNumber: starting step check
+00:59 IST (19:29 UTC)  gatekeeper  utils-compareNumber: attempt 1: tests pass, quality gate SKIPPED, pins pass
+00:59 IST (19:29 UTC)  foreman  utils-compareNumber: starting step decide
