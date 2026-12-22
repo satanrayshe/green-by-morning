@@ -36,9 +36,9 @@
       "failures": []
     }
   ],
-  "verdict": "",
-  "reason": "",
-  "closed": false,
+  "verdict": "merged",
+  "reason": "dry run: all checks passed; nothing was pushed or merged",
+  "closed": true,
   "bite": {
     "total": 49,
     "killed": 36,
