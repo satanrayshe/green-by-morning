@@ -58,58 +58,131 @@ describe('scout', () => {
     ]);
   });
 
-  it('buildQueue builds candidates, attaches inner/outer findings, skips non-functions and unknown files, and sorts correctly', () => {
-    // lines 1-5: small
-    // lines 7-20: big
-    // lines 9-12: inner
+  it('buildQueue handles S3776 candidate creation with proper properties', () => {
     const source = [
-      'export function small(a: number) {', // 1
-      '  return a + 1;',                   // 2
-      '}',                                  // 3
-      '',                                   // 4
-      '',                                   // 5
-      '',                                   // 6
-      'export function big(a: number) {',   // 7
-      '  const x = 1;',                   // 8
-      '  function inner(b: number) {',      // 9
-      '    return b + 2;',                  // 10
-      '  }',                                // 11
-      '  return inner(x);',               // 12
-      '}',                                  // 13
+      '// line 1',
+      'export function myFunc(x: number) {', // line 2
+      '  return x;',                         // line 3
+      '}',                                  // line 4
     ].join('\n');
 
     const findings: Finding[] = [
-      { key: 'F1', rule: 'typescript:S3776', file: 'src/a.ts', line: 7, message: 'big cognitive' },
-      { key: 'F2', rule: 'typescript:S3358', file: 'src/a.ts', line: 12, message: 'inside big' },
-      { key: 'F3', rule: 'typescript:S3358', file: 'src/a.ts', line: 10, message: 'inside inner' },
-      { key: 'F4', rule: 'typescript:S3358', file: 'src/a.ts', line: 25, message: 'outside all' },
-      { key: 'F5', rule: 'typescript:S3776', file: 'src/a.ts', line: 4, message: 'not function start' },
-      { key: 'F6', rule: 'typescript:S3776', file: 'src/unknown.ts', line: 1, message: 'unknown file' },
+      { key: 'F1', rule: 'typescript:S3776', file: 'src/test.ts', line: 2, message: 'complex' },
     ];
 
-    const queue = buildQueue(findings, (file) => {
-      if (file === 'src/a.ts') {
-        return source;
-      }
-      return undefined;
-    });
+    const queue = buildQueue(findings, (file) => (file === 'src/test.ts' ? source : undefined));
+    expect(queue.candidates.length).toBe(1);
+    const c = queue.candidates[0];
+    expect(c?.id).toBe('test-myFunc');
+    expect(c?.functionName).toBe('myFunc');
+    expect(c?.declaration).toBe('export function myFunc(x: number) {');
+    expect(c?.startLine).toBe(2);
+    expect(c?.endLine).toBe(4);
+    expect(c?.findings).toEqual([{ rule: 'typescript:S3776', line: 2, message: 'complex' }]);
+  });
 
-    expect(queue.skipped).toContain('src/a.ts:25 typescript:S3358: not inside a function in the queue; left for a person');
-    expect(queue.skipped).toContain('src/a.ts:4 typescript:S3776: no function body found at that line');
-    expect(queue.skipped).toContain('src/unknown.ts:1 typescript:S3776: no function body found at that line');
+  it('buildQueue attaches S3358 finding inside candidate', () => {
+    const source = [
+      '// line 1',
+      'export function myFunc(x: number) {', // line 2
+      '  return x > 0 ? 1 : 0;',             // line 3
+      '}',                                  // line 4
+    ].join('\n');
 
-    expect(queue.candidates.map((c) => c.functionName)).toContain('big');
-    expect(queue.candidates.map((c) => c.functionName)).toContain('inner');
+    const findings: Finding[] = [
+      { key: 'F1', rule: 'typescript:S3776', file: 'src/test.ts', line: 2, message: 'complex' },
+      { key: 'F2', rule: 'typescript:S3358', file: 'src/test.ts', line: 3, message: 'ternary' },
+    ];
 
+    const queue = buildQueue(findings, (file) => (file === 'src/test.ts' ? source : undefined));
+    expect(queue.candidates[0]?.findings.length).toBe(2);
+  });
+
+  it('buildQueue nests S3358 inside inner (smaller) function when both outer and inner match', () => {
+    const source = [
+      '// line 1',
+      'export function outer(x: number) {', // line 2
+      '  function inner(y: number) {',    // line 3
+      '    return y > 0 ? 1 : 0;',         // line 4
+      '  }',                                // line 5
+      '  return inner(x);',               // line 6
+      '}',                                  // line 7
+    ].join('\n');
+
+    const findings: Finding[] = [
+      { key: 'F1', rule: 'typescript:S3776', file: 'src/test.ts', line: 2, message: 'outer cognitive' },
+      { key: 'F2', rule: 'typescript:S3776', file: 'src/test.ts', line: 3, message: 'inner cognitive' },
+      { key: 'F3', rule: 'typescript:S3358', file: 'src/test.ts', line: 4, message: 'ternary inside' },
+    ];
+
+    const queue = buildQueue(findings, (file) => (file === 'src/test.ts' ? source : undefined));
     const innerCand = queue.candidates.find((c) => c.functionName === 'inner');
-    expect(innerCand).toBeDefined();
-    expect(innerCand?.findings.map((f) => f.message)).toContain('inside inner');
-    expect(innerCand?.findings.map((f) => f.message)).not.toContain('inside big');
+    const outerCand = queue.candidates.find((c) => c.functionName === 'outer');
 
-    const bigCand = queue.candidates.find((c) => c.functionName === 'big');
-    expect(bigCand).toBeDefined();
-    expect(bigCand?.findings.map((f) => f.message)).toContain('inside big');
-    expect(bigCand?.findings.map((f) => f.message)).not.toContain('inside inner');
+    expect(innerCand?.findings.some((f) => f.message === 'ternary inside')).toBe(true);
+    expect(outerCand?.findings.some((f) => f.message === 'ternary inside')).toBe(false);
+  });
+
+  it('buildQueue skips S3358 outside all candidates with proper message', () => {
+    const source = [
+      '// line 1',
+      'export function myFunc(x: number) {', // line 2
+      '  return x;',                         // line 3
+      '}',                                  // line 4
+    ].join('\n');
+
+    const findings: Finding[] = [
+      { key: 'F1', rule: 'typescript:S3776', file: 'src/test.ts', line: 2, message: 'complex' },
+      { key: 'F2', rule: 'typescript:S3358', file: 'src/test.ts', line: 1, message: 'outside' },
+    ];
+
+    const queue = buildQueue(findings, (file) => (file === 'src/test.ts' ? source : undefined));
+    expect(queue.skipped).toContain('src/test.ts:1 typescript:S3358: not inside a function in the queue; left for a person');
+  });
+
+  it('buildQueue skips S3776 on a line that does not start a function', () => {
+    const source = [
+      '// line 1',
+      'const a = 1;',                      // line 2
+    ].join('\n');
+
+    const findings: Finding[] = [
+      { key: 'F1', rule: 'typescript:S3776', file: 'src/test.ts', line: 2, message: 'not a function' },
+    ];
+
+    const queue = buildQueue(findings, (file) => (file === 'src/test.ts' ? source : undefined));
+    expect(queue.skipped).toContain('src/test.ts:2 typescript:S3776: no function body found at that line');
+  });
+
+  it('buildQueue skips finding whose file readSource does not know', () => {
+    const findings: Finding[] = [
+      { key: 'F1', rule: 'typescript:S3776', file: 'src/unknown.ts', line: 1, message: 'unknown' },
+    ];
+
+    const queue = buildQueue(findings, () => undefined);
+    expect(queue.skipped).toContain('src/unknown.ts:1 typescript:S3776: no function body found at that line');
+  });
+
+  it('buildQueue sorts candidates smallest first', () => {
+    const source = [
+      '// line 1',
+      'export function big(x: number) {',    // line 2
+      '  return x;',                         // line 3
+      '  return x;',                         // line 4
+      '}',                                  // line 5
+      'export function small(x: number) {',  // line 6
+      '  return x;',                         // line 7
+      '}',                                  // line 8
+    ].join('\n');
+
+    const findings: Finding[] = [
+      { key: 'F1', rule: 'typescript:S3776', file: 'src/test.ts', line: 2, message: 'big' },
+      { key: 'F2', rule: 'typescript:S3776', file: 'src/test.ts', line: 6, message: 'small' },
+    ];
+
+    const queue = buildQueue(findings, (file) => (file === 'src/test.ts' ? source : undefined));
+    expect(queue.candidates[0]?.functionName).toBe('small');
+    expect(queue.candidates[1]?.functionName).toBe('big');
   });
 
   it('buildQueue handles duplicate ids across files with same base name', () => {

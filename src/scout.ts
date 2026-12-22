@@ -2,6 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { Crew } from './context.js';
 import type { Finding } from './sonar.js';
+import type { Candidate, IssueFinding } from './issue.js';
 import { openFindings } from './sonar.js';
 import { functionSpanAt, spanContains } from './target.js';
 import { prepareCheckout, headSha } from './checkout.js';
@@ -33,22 +34,6 @@ export const LCOV_PATH = 'coverage/lcov.info';
 export interface Queue {
   candidates: Candidate[];
   skipped: string[];
-}
-
-export interface Candidate {
-  id: string;
-  file: string;
-  functionName: string;
-  declaration: string;
-  startLine: number;
-  endLine: number;
-  findings: FindingItem[];
-}
-
-export interface FindingItem {
-  rule: string;
-  line: number;
-  message: string;
 }
 
 export interface ScoutResult extends Queue {
@@ -131,9 +116,11 @@ function processCognitiveFindings(
 
     if (candidatesMap.has(id)) {
       // already exists
-      const existing = candidatesMap.get(id)!;
-      if (!existing.findings.some((x) => x.rule === f.rule && x.line === f.line)) {
-        existing.findings.push({ rule: f.rule, line: f.line, message: f.message });
+      const existing = candidatesMap.get(id);
+      if (existing !== undefined) {
+        if (!existing.findings.some((x) => x.rule === f.rule && x.line === f.line)) {
+          existing.findings.push({ rule: f.rule, line: f.line, message: f.message });
+        }
       }
     } else {
       const candidate: Candidate = {
@@ -171,19 +158,20 @@ function processOtherFindings(
       continue;
     }
 
-    let best = fileCandidates[0]!;
-    let bestLines = best.endLine - best.startLine;
-    for (let i = 1; i < fileCandidates.length; i++) {
-      const c = fileCandidates[i]!;
-      const lines = c.endLine - c.startLine;
-      if (lines < bestLines) {
-        best = c;
-        bestLines = lines;
+    let best: Candidate | undefined = fileCandidates.at(0);
+    if (best !== undefined) {
+      let bestLines = best.endLine - best.startLine;
+      for (const c of fileCandidates) {
+        const lines = c.endLine - c.startLine;
+        if (lines < bestLines) {
+          best = c;
+          bestLines = lines;
+        }
       }
-    }
 
-    if (!best.findings.some((x) => x.rule === f.rule && x.line === f.line)) {
-      best.findings.push({ rule: f.rule, line: f.line, message: f.message });
+      if (!best.findings.some((x) => x.rule === f.rule && x.line === f.line)) {
+        best.findings.push({ rule: f.rule, line: f.line, message: f.message });
+      }
     }
   }
 }
