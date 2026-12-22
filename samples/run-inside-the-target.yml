@@ -1,0 +1,84 @@
+# Copy this file to .github/workflows/night-shift.yml in the repository the crew should work on.
+# It needs two repository secrets there: GEMINI_API_KEY and SONAR_TOKEN. Pushing branches, opening,
+# labelling and merging pull requests is done with the built-in token of that repository.
+# The night's state is kept on the branch shift-state of that repository.
+name: Night shift
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        default: "375"
+        description: "total length of the shift in minutes; six hours and a quarter"
+        type: string
+      job_minutes:
+        default: "125"
+        description: "the first two jobs are cut off after this many minutes"
+        type: string
+      slot_minutes:
+        default: "55"
+        type: string
+      max_issues:
+        default: "8"
+        type: string
+      dry_run:
+        default: "false"
+        description: "true = push nothing, open no pull request, run no scan"
+        type: string
+      model:
+        default: "gemini-3.5-flash-lite"
+        description: "the model Tirion uses during this shift"
+        type: string
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+concurrency:
+  group: night-shift
+  cancel-in-progress: false
+jobs:
+  first:
+    uses: satanrayshe/green-by-morning/.github/workflows/shift-job.yml@main
+    secrets: inherit
+    with:
+      night_id: night-${{ github.run_id }}
+      part: "1"
+      step_minutes: ${{ inputs.job_minutes }}
+      minutes: ${{ inputs.minutes }}
+      slot_minutes: ${{ inputs.slot_minutes }}
+      max_issues: ${{ inputs.max_issues }}
+      dry_run: ${{ inputs.dry_run }}
+      model: ${{ inputs.model }}
+      publish: "false"
+      crew_repository: satanrayshe/green-by-morning
+  second:
+    needs: first
+    if: ${{ !cancelled() }}
+    uses: satanrayshe/green-by-morning/.github/workflows/shift-job.yml@main
+    secrets: inherit
+    with:
+      night_id: night-${{ github.run_id }}
+      part: "2"
+      step_minutes: ${{ inputs.job_minutes }}
+      minutes: ${{ inputs.minutes }}
+      slot_minutes: ${{ inputs.slot_minutes }}
+      max_issues: ${{ inputs.max_issues }}
+      dry_run: ${{ inputs.dry_run }}
+      model: ${{ inputs.model }}
+      publish: "false"
+      crew_repository: satanrayshe/green-by-morning
+  third:
+    needs: second
+    if: ${{ !cancelled() }}
+    uses: satanrayshe/green-by-morning/.github/workflows/shift-job.yml@main
+    secrets: inherit
+    with:
+      night_id: night-${{ github.run_id }}
+      part: "3"
+      step_minutes: "200"
+      minutes: ${{ inputs.minutes }}
+      slot_minutes: ${{ inputs.slot_minutes }}
+      max_issues: ${{ inputs.max_issues }}
+      dry_run: ${{ inputs.dry_run }}
+      model: ${{ inputs.model }}
+      publish: "false"
+      crew_repository: satanrayshe/green-by-morning

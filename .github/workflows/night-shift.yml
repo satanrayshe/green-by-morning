@@ -28,6 +28,8 @@ on:
         type: string
 permissions:
   contents: write
+  pull-requests: write
+  issues: write
 concurrency:
   group: night-shift
   cancel-in-progress: false

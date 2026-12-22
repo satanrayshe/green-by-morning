@@ -29,6 +29,11 @@ on:
       model:
         required: true
         type: string
+      crew_repository:
+        required: false
+        type: string
+        default: ""
+        description: "set when the caller is not the crew's own repository"
     secrets:
       GEMINI_API_KEY:
         required: false
@@ -38,6 +43,8 @@ on:
         required: false
 permissions:
   contents: write
+  pull-requests: write
+  issues: write
 jobs:
   shift:
     name: "Shift part ${{ inputs.part }}"
@@ -52,6 +59,8 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.crew_repository || github.repository }}
       - name: Set up Node 22
         uses: actions/setup-node@v7
         with:
@@ -96,7 +105,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          NIGHT_TOKEN: ${{ secrets.NIGHT_TOKEN }}
+          NIGHT_TOKEN: ${{ secrets.NIGHT_TOKEN || github.token }}
           GBM_STATE_BRANCH: shift-state
           GBM_MINUTES: ${{ inputs.minutes }}
           GBM_SLOT_MINUTES: ${{ inputs.slot_minutes }}
@@ -112,8 +121,10 @@ jobs:
         if: ${{ always() && inputs.publish == 'true' }}
         run: |
           git -C "$GBM_STATE_REPO_DIR" pull --quiet --rebase origin shift-state || true
+          git fetch --quiet origin "$GITHUB_REF_NAME"
+          git checkout --quiet -B publish FETCH_HEAD
           mkdir -p "runs/$NIGHT_ID"
-          rsync -a --exclude '*.events.jsonl' "$GBM_STATE_DIR/" "runs/$NIGHT_ID/"
+          rsync -a --exclude '*.events.jsonl' --exclude '.git' "$GBM_STATE_DIR/" "runs/$NIGHT_ID/"
           if [ -f "runs/$NIGHT_ID/morning-report.md" ]; then cat "runs/$NIGHT_ID/morning-report.md" >> "$GITHUB_STEP_SUMMARY"; fi
           git add "runs/$NIGHT_ID"
           git commit --quiet -m "Night $NIGHT_ID: log, ledger, records, briefs and morning report" || echo "nothing to publish"
