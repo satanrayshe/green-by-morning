@@ -20,9 +20,9 @@
     {
       "n": 1,
       "requests": 4,
-      "tests": "not run",
-      "pins": "not run",
-      "gate": "NOT RUN",
+      "tests": "pass",
+      "pins": "pass",
+      "gate": "SKIPPED",
       "failures": []
     }
   ],
