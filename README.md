@@ -2,12 +2,38 @@
 
 An overnight crew of Omega agents for the SonarQube issues nobody dares touch: cognitive complexity (S3776) and nested ternaries (S3358). A green quality gate says the code is cleaner. It does not say the code still does the same thing. So before a function is refactored, the crew records what it does today, checks that those recordings fail when the function is broken, and only then lets a fresh Tirion session refactor it. A change is merged only when the existing tests, the SonarQube quality gate and the recordings all pass. Otherwise it is refused and the morning report says why.
 
+![Pull request 1 in the target repository: SonarQube Cloud's quality gate verdict and the night crew's evidence comment](docs/night-pr1.png)
+
+## Quickstart
+No key needed, about two minutes.
+```bash
+git clone https://github.com/satanrayshe/green-by-morning.git
+cd green-by-morning
+npm ci
+npm run plug
+```
+Press Ctrl+C part-way, then run `npm run plug` again. It prints "found a checkpoint: resuming" and finished steps are not run again. Details are under "Pull the plug yourself".
+
 ## Status (23 December 2026)
-- The crew is built and runs on GitHub Actions.
-- Verified so far in DRY RUNS only: real clone of the target, real Tirion sessions, real StrykerJS, real tests and pins; nothing pushed, no pull request, no SonarQube scan.
-- The real night (pull requests, SonarQube quality gate, merge or refusal) has not run yet. This README is updated when it has. Until then there are no merged pull requests and no shadow-table numbers.
+- The crew is built and has run one real night on GitHub Actions against satanrayshe/lossless-json: https://github.com/satanrayshe/lossless-json/actions/runs/51339700272
+- First log line 18:38 IST, last log line 22:56 IST on 23 December 2026: 4 h 18 min unattended. Three chained jobs, hand-overs to a fresh machine at 20:07 and 21:36.
+- 6 functions taken up, 6 merged, 0 refused, in six pull requests: https://github.com/satanrayshe/lossless-json/pulls?q=is%3Apr+is%3Amerged
+- SonarQube findings in scope (S3776, S3358) on the target's main branch: 8 at the start, 0 at the end. The backlog ran out at 21:27; after that the crew only kept watch.
+- 107 model requests on gemini-3.5-flash-lite (free tier).
+- Shadow table: tests and the quality gate alone would have merged 6 of 6 attempts; with the pins on top, 6 of 6. The pins stopped nothing this night.
+- A check made after the night found that one merged change did alter behaviour in a case the pins had not recorded. See "What went wrong".
+
+| Function | Pull request | Pins | Bite score | Model requests | Result |
+| --- | --- | --- | --- | --- | --- |
+| compareNumber | [#1](https://github.com/satanrayshe/lossless-json/pull/1) | 51 | 41 of 49 (83.67%) | 14 | merged |
+| stringifyArray | [#2](https://github.com/satanrayshe/lossless-json/pull/2) | 52 | 45 of 51 (88.24%) | 17 | merged |
+| parseString | [#3](https://github.com/satanrayshe/lossless-json/pull/3) | 27 | 58 of 62 (93.55%) | 25 | merged |
+| stringifyObject | [#4](https://github.com/satanrayshe/lossless-json/pull/4) | 18 | 41 of 44 (93.18%) | 17 | merged; behaviour changed in an unrecorded case |
+| parseObject | [#5](https://github.com/satanrayshe/lossless-json/pull/5) | 58 | 56 of 56 (100%) | 20 | merged |
+| stringifyValue | [#6](https://github.com/satanrayshe/lossless-json/pull/6) | 50 | 66 of 66 (100%) | 14 | merged |
 
 ## How one function is handled
+
 Target: satanrayshe/lossless-json, a fork of josdejong/lossless-json. Nothing is ever sent to the upstream project. Rules in scope: typescript:S3776 and typescript:S3358.
 1. Scout: scans the target's main branch with SonarQube, reads the open findings, groups them by function, takes the smallest function first.
 2. Pin: a Tirion session writes tests that record what the function returns today (up to 50 cases). They must pass on the unchanged code.
@@ -18,22 +44,27 @@ Target: satanrayshe/lossless-json, a fork of josdejong/lossless-json. Nothing is
 7. Report: ledger line per step, a continuous log, a morning report in markdown.
 Each function is one Omega workflow (@future-agi/omega-core 1.4.2). Steps 2 to 6 are separate steps with a checkpoint saved before each.
 
-## Evidence
-| What | Where to look |
-| --- | --- |
-| The whole crew on two real functions (dry run), three chained jobs | runs/night-51148911131/night-shift.log and https://github.com/satanrayshe/green-by-morning/actions/runs/51148911131 |
-| A job cut off in the middle of the fix step, picked up by a fresh machine from the checkpoint; pin and bite were not repeated | runs/night-51151682691/night-shift.log (lines 01:11 to 01:12 IST) and https://github.com/satanrayshe/green-by-morning/actions/runs/51151682691 |
-| What was recorded for a function | runs/night-51151682691/issues/utils-compareNumber/record.json |
-| The pins a session wrote | runs/night-51151682691/issues/utils-compareNumber/pin.test.ts |
-| The change a session made | runs/night-51151682691/issues/utils-compareNumber/fix-1.patch |
-| The exact briefs sent to Tirion | runs/night-51151682691/issues/utils-compareNumber/sessions/pin.prompt.md and fix-1.prompt.md |
-| Morning report of a dry run | runs/night-51151682691/morning-report.md |
-| Ledger | runs/night-51151682691/ledger.jsonl |
-
-In that dry run, 39 pins passed on the unchanged code and noticed 36 of 49 deliberate changes (bite score 73.47%).
+## Rubric to evidence
+| Criterion | What to look at | Where |
+| --- | --- | --- |
+| SonarQube | The scout scans main and reads findings through the API; every pull request is scanned and its gate read; the default "Sonar way" gate, never changed | src/scout.ts, src/gate.ts, src/sonar.ts; SonarQube Cloud's comment on each pull request; https://sonarcloud.io/project/overview?id=satanrayshe_lossless-json ; this repository in CI: https://sonarcloud.io/project/overview?id=satanrayshe_green-by-morning |
+| Omega | One checkpointed workflow per function; resume on a fresh machine | src/crew.ts; runs/night-51339700272/night-shift.log (lines "picked up on a fresh machine"); runs/night-51151682691/night-shift.log lines 01:11 to 01:12 IST (dry-run rehearsal: cut in the middle of the fix step, pin and bite not repeated); `npm run plug` |
+| Both tools together | SonarQube finds and judges the work, Omega carries it across machines, Tirion does it | runs/night-51339700272/night-shift.log, runs/night-51339700272/ledger.jsonl |
+| Trust | Pins written before the change by a separate session, bite score, refusal path, shadow table, and the miss reported below | runs/night-51339700272/morning-report.md; runs/night-51339700272/issues/<function>/ (record.json, pin.test.ts, fix-1.patch, sessions/ with the exact briefs sent to Tirion); "What went wrong" below |
+| An earlier start that found nothing | runs/night-51337616802/night-shift.log |
 
 ## Shadow table
-Every attempt is judged twice from the same results, with no extra model calls: as a crew that trusts the tests and the quality gate alone would judge it, and as this crew judges it, with the pins on top. The table appears in each morning report. It has no real numbers yet because the real night has not run. Passing pins are evidence that behaviour held on the recorded cases, nothing more.
+Every attempt is judged twice from the same results, with no extra model calls: as a crew that trusts the project's tests and the quality gate alone would judge it, and as this crew judges it, with the pins on top. This night: 6 attempts, 6 would merge either way, the pins stopped 0. That is the measured result of one night on one small library. Passing pins are evidence that behaviour held on the recorded cases, nothing more; pull request #4 shows what that limit means.
+
+## What went wrong
+- The night was 4 h 18 min, not the six hours it was planned for. SonarQube Cloud was connected only on the last evening.
+- The first start that evening was cancelled after 9 minutes (https://github.com/satanrayshe/lossless-json/actions/runs/51337616802). The scan worked but found 0 findings, because the free plan's default rule profile, "Sonar way core", does not contain S3776 or S3358. The organisation was switched to the built-in "Sonar way comprehensive" profile and the night was started again. The quality gate was never changed.
+- The backlog ran out at 21:27. For the last hour and a half the crew had nothing to fix and only logged its patrol lines.
+- Pull request #4 (stringifyObject) changed behaviour and was merged. Before the night, `stringify({ a: undefined }, null, 2)` returned "{\n\n}"; after it, "{}". The same happens for any object whose properties are all dropped when an indent is given. The new output matches JSON.stringify, but it is a change, and the 18 pins for that function did not record such a case. It was found after the night by comparing the library before and after on generated documents; nothing else differed. Next fix: every pin brief asks for an object whose properties are all dropped, with and without indent.
+- Both hand-overs of the real night fell while the crew was waiting between functions. Resume in the middle of a step is shown by the dry-run rehearsal 51151682691 and by `npm run plug`, not by the night.
+- After a hand-over the crew takes the next function at once and does not wait for the rest of its slot.
+- The pull requests show "Checks 0" on GitHub because the project's tests and the SonarQube scan run inside the night job, not as separate checks.
+
 
 ## Pull the plug yourself
 No key needed.
@@ -76,11 +107,11 @@ In a real night the same thing happens between machines: the workflow is three c
 npm run typecheck and npm run test:coverage (thresholds in vitest.config.ts). CI runs both on Linux, then a SonarQube scan when SONAR_TOKEN is set.
 
 ## Limits
-- One target repository, two rules, TypeScript functions only.
+- One night, one target repository, two rules, TypeScript functions only, one model family. Treat the numbers as one sample.
 - Pins record return values for chosen inputs; behaviour outside the recorded cases is not checked.
-- Free-tier model quota caps a night at roughly eight functions.
-- A function that cannot be pinned well enough is refused, not fixed.
-- Real pull requests and the SonarQube gate on them have not been exercised yet (see Status).
+- A function that cannot be pinned well enough is refused, not fixed. No function was refused this night, so the refusal path has run only in tests.
+- The night ran inside the target repository with its built-in token (samples/run-inside-the-target.yml). Its evidence was copied unchanged from that repository's shift-state branch into runs/.
+- The night ran commit 728f64b of this repository. Later commits reduce this repository's own SonarQube findings and update this README.
 
 ## Tools
 Tirion (0.5.0.983) wrote all the code in this repository and runs the pin and fix sessions at night. Omega (@future-agi/omega-core 1.4.2) runs each function as a checkpointed workflow. SonarQube Cloud finds the issues and judges every pull request. Tirion's sessions used Google Gemini free-tier models (mostly gemini-3.5-flash-lite; some sessions on gemini-3.1-flash-lite, gemini-4-hydrogen and gemini-helium).
