@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { Crew } from './context.js';
 import type { Finding } from './sonar.js';
-import type { Candidate, IssueFinding } from './issue.js';
+import type { Candidate } from './issue.js';
 import { openFindings } from './sonar.js';
 import { functionSpanAt, spanContains } from './target.js';
 import { prepareCheckout, headSha } from './checkout.js';

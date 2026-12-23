@@ -1,4 +1,3 @@
-import * as path from 'node:path';
 import { tail } from './exec.js';
 import type { Run } from './exec.js';
 

@@ -105,8 +105,10 @@ export function buildIssueWorkflow(
     });
   });
 
-  const lastStepId = steps[steps.length - 1]?.id;
-  const lastToolName = "nodes.step_" + lastStepId + ".content";
+    const stepsNames = steps.map((s) => s.id);
+    const lastStep = steps.at(-1);
+    const lastStepId = lastStep?.id;
+    const lastToolName = "nodes.step_" + lastStepId + ".content";
 
   const wf = defineWorkflow({
     id: "issue-workflow",

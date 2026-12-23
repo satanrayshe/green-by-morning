@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer';
-import { type Run, type RunResult, tail } from './exec.js';
+import { type Run, tail } from './exec.js';
 
 export interface RepoAccess {
   repo: string;

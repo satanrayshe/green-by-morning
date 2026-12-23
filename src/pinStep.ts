@@ -1,13 +1,12 @@
 import * as path from 'node:path';
+import * as fs from 'node:fs';
 import type { Crew } from './context.js';
 import type { IssueRecord } from './issue.js';
 import { saveRecord, issueDir, loadRecord, refuse } from './issue.js';
-import { ensureVault, vaultDir, pinFile, savePin, runPins, runSession } from './vault.js';
+import { ensureVault, vaultDir, pinFile, savePin, runPins, runSession, PIN_GLOB } from './vault.js';
 import { pinBrief, strengthenBrief, type BriefTarget } from './briefs.js';
 import { keepOnly } from './checkout.js';
 import { runBite, BITE_REPORT_FILE, type BiteResult } from './bite.js';
-import { PIN_GLOB } from './vault.js';
-import * as fs from 'node:fs';
 
 export function briefTarget(record: IssueRecord): BriefTarget {
   return {
