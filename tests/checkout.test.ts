@@ -119,7 +119,7 @@ describe('checkout module', () => {
       extraPackages: [],
     });
 
-    expect(calls.length).toBe(3);
+    expect(calls).toHaveLength(3);
   });
 
   it('failing clone stops there and error is clone failed: stderr tail', async () => {
@@ -235,7 +235,7 @@ describe('checkout module', () => {
 
     const emptyDiff = await diffOf(run, tmpDir, 'abc123', []);
     expect(emptyDiff).toBe('');
-    expect(calls.length).toBe(1); // no new call made
+    expect(calls).toHaveLength(1); // no new call made
   });
 
   it('diffOf returns empty on non-zero exit code', async () => {
@@ -261,11 +261,11 @@ describe('checkout module', () => {
 
     const res0 = await restoreFiles(run, tmpDir, []);
     expect(res0).toBe(true);
-    expect(calls.length).toBe(0);
+    expect(calls).toHaveLength(0);
 
     const res1 = await restoreFiles(run, tmpDir, ['a.ts']);
     expect(res1).toBe(true);
-    expect(calls.length).toBe(1);
+    expect(calls).toHaveLength(1);
     expect(calls[0]?.args).toEqual(['checkout', 'HEAD', '--', 'a.ts']);
   });
 });

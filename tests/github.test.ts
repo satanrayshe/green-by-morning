@@ -78,7 +78,7 @@ describe('github module', () => {
 
     const res = await pushBranch(run, access, tmpDir, 'feat-branch', 'commit msg', ['file1.ts', 'file2.ts']);
     expect(res).toEqual({ ok: true, error: '' });
-    expect(calls.length).toBe(3);
+    expect(calls).toHaveLength(3);
 
     expect(calls[0]?.command).toBe('git');
     expect(calls[0]?.args).toEqual(['add', '--', 'file1.ts', 'file2.ts']);
@@ -126,7 +126,7 @@ describe('github module', () => {
     const res = await pushBranch(run, access, tmpDir, 'feat', 'msg', ['f.ts']);
     expect(res.ok).toBe(false);
     expect(res.error).toContain('commit failed:');
-    expect(calls.length).toBe(2);
+    expect(calls).toHaveLength(2);
   });
 
   it('a push failure is reported', async () => {
@@ -188,7 +188,7 @@ describe('github module', () => {
     });
 
     expect(pr).toEqual({ number: 10, url: 'https://github.com/owner/repo/pull/10' });
-    expect(calls.length).toBe(1);
+    expect(calls).toHaveLength(1);
     expect(calls[0]?.args).toContain('list');
   });
 
@@ -207,7 +207,7 @@ describe('github module', () => {
     });
 
     expect(pr).toEqual({ number: 12, url: 'https://github.com/owner/repo/pull/12' });
-    expect(calls.length).toBe(3);
+    expect(calls).toHaveLength(3);
     expect(calls[1]?.args).toEqual([
       'pr',
       'create',
@@ -291,7 +291,7 @@ describe('github module', () => {
 
     const res1 = await labelPullRequest(run1, access, 15, 'bug');
     expect(res1).toBe(true);
-    expect(calls1.length).toBe(2);
+    expect(calls1).toHaveLength(2);
     expect(calls1[0]?.args[0]).toBe('label');
     expect(calls1[1]?.args).toEqual(['pr', 'edit', '15', '--repo', 'owner/repo', '--add-label', 'bug']);
 
@@ -310,7 +310,7 @@ describe('github module', () => {
 
     const resMerged = await mergePullRequest(runMerged, access, 7);
     expect(resMerged).toBe(true);
-    expect(callsMerged.length).toBe(1);
+    expect(callsMerged).toHaveLength(1);
     expect(callsMerged[0]?.args[0]).toBe('pr');
     expect(callsMerged[0]?.args[1]).toBe('view');
 
@@ -321,7 +321,7 @@ describe('github module', () => {
 
     const resOpen = await mergePullRequest(runOpen, access, 7);
     expect(resOpen).toBe(true);
-    expect(callsOpen.length).toBe(2);
+    expect(callsOpen).toHaveLength(2);
     expect(callsOpen[1]?.args).toEqual([
       'pr',
       'merge',

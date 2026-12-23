@@ -91,7 +91,7 @@ describe('gate', () => {
     });
 
     const issuesCalls = urlsCalled.filter((u) => u.includes('/api/issues/search'));
-    expect(issuesCalls.length).toBe(0);
+    expect(issuesCalls).toHaveLength(0);
   });
 
   it('with pull request the gate and issues are asked with pullRequest=<key> and findings returned', async () => {

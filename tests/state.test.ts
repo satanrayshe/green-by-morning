@@ -92,7 +92,7 @@ describe('state module', () => {
       pushed: false,
       error: 'commit failed: line2\nline3\nline4',
     });
-    expect(calls.length).toBe(3);
+    expect(calls).toHaveLength(3);
   });
 
   it('a first push failure triggers pull --rebase and a second push that succeeds', async () => {

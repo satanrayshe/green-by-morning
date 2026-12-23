@@ -5,12 +5,12 @@ describe('target', () => {
   it('maskSource keeps length and newlines for all five comment/string kinds', () => {
     const src = `// line comment\n/* block comment */\n'single' + "double" + \`template\``
     const masked = maskSource(src)
-    expect(masked.length).toBe(src.length)
+    expect(masked).toHaveLength(src.length)
     const srcLines = src.split('\n')
     const maskedLines = masked.split('\n')
-    expect(maskedLines.length).toBe(srcLines.length)
+    expect(maskedLines).toHaveLength(srcLines.length)
     for (let i = 0; i < srcLines.length; i++) {
-      expect(maskedLines[i]?.length).toBe(srcLines[i]?.length)
+      expect(maskedLines[i]).toHaveLength(srcLines[i]?.length ?? 0)
     }
   })
 
@@ -24,7 +24,7 @@ describe('target', () => {
   it('block comments, strings, template strings spanning multiple lines or with newlines/escapes/asterisks', () => {
     const src = `/* \n multi \n * / */\n'line\\\ncont'\n"line\\\ncont"\`line\\\ncont\``
     const masked = maskSource(src)
-    expect(masked.length).toBe(src.length)
+    expect(masked).toHaveLength(src.length)
   })
 
   it('escaped quote inside string does not end string', () => {
@@ -145,7 +145,7 @@ describe('target', () => {
   it('unclosed comments or strings inside maskSource', () => {
     const src = `// unclosed line comment\n/* unclosed block\n'unclosed single\n"unclosed double\n\`unclosed template`
     const masked = maskSource(src)
-    expect(masked.length).toBe(src.length)
+    expect(masked).toHaveLength(src.length)
   })
 
   it('spanContains is true on both edges and false just outside', () => {
