@@ -197,24 +197,11 @@ function renderWhatWentWrong(summary: ShiftSummary, records: readonly IssueRecor
     if (rec.reason.startsWith('crew error')) {
       flaggedLines.push(`- ${rec.reason}`);
     }
-    const hasBadAttempt = rec.attempts.some((a) =>
-      a.failures.some(
-        (f) =>
-          f.startsWith('the session changed nothing') ||
-          f.startsWith('the branch could not be pushed') ||
-          f.startsWith('the pull request could not be opened') ||
-          f.startsWith('behaviour check could not run')
-      )
-    );
+    const hasBadAttempt = rec.attempts.some(hasKnownFailure);
     if (hasBadAttempt) {
       for (const a of rec.attempts) {
         for (const f of a.failures) {
-          if (
-            f.startsWith('the session changed nothing') ||
-            f.startsWith('the branch could not be pushed') ||
-            f.startsWith('the pull request could not be opened') ||
-            f.startsWith('behaviour check could not run')
-          ) {
+          if (hasKnownFailure({ failures: [f] } as any)) {
             flaggedLines.push(`- ${f}`);
           }
         }
@@ -233,6 +220,17 @@ function renderWhatWentWrong(summary: ShiftSummary, records: readonly IssueRecor
     lines.push(...flaggedLines);
   }
   return lines.join('\n');
+}
+
+function hasKnownFailure(a: { failures: string[] }): boolean {
+  return a.failures.some((f) =>
+    [
+      'the session changed nothing',
+      'the branch could not be pushed',
+      'the pull request could not be opened',
+      'behaviour check could not run',
+    ].some((known) => f.startsWith(known))
+  );
 }
 
 function renderLimits(): string {

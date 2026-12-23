@@ -107,31 +107,40 @@ export function parseStatus(porcelain: string): ChangedFile[] {
     }
     const statusChars = line.slice(0, 2);
     const rest = line.slice(3);
-    let rawPath = rest;
-    if (rest.includes(' -> ')) {
-      const parts = rest.split(' -> ');
-      const lastPart = parts.at(-1);
-      if (lastPart !== undefined) {
-        rawPath = lastPart;
-      }
-    }
-    if (rawPath.startsWith('"') && rawPath.endsWith('"')) {
-      rawPath = rawPath.slice(1, -1);
-    }
-    let ignored = false;
-    for (const prefix of IGNORED_PREFIXES) {
-      if (rawPath.startsWith(prefix)) {
-        ignored = true;
-        break;
-      }
-    }
-    if (ignored) {
+    const rawPath = extractRawPath(rest);
+
+    if (isIgnored(rawPath)) {
       continue;
     }
     const untracked = statusChars === '??';
     results.push({ path: rawPath, untracked });
   }
   return results;
+}
+
+function extractRawPath(rest: string): string {
+  if (rest.includes(' -> ')) {
+    const parts = rest.split(' -> ');
+    const lastPart = parts.at(-1);
+    return lastPart !== undefined ? normalizeRawPath(lastPart) : '';
+  }
+  return normalizeRawPath(rest);
+}
+
+function isIgnored(path: string): boolean {
+  for (const prefix of IGNORED_PREFIXES) {
+    if (path.startsWith(prefix)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function normalizeRawPath(rawPath: string): string {
+  if (rawPath.startsWith('"') && rawPath.endsWith('"')) {
+    return rawPath.slice(1, -1);
+  }
+  return rawPath;
 }
 
 export async function changedFiles(run: Run, dir: string): Promise<ChangedFile[]> {
