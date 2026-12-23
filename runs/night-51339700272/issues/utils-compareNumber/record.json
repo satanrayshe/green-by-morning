@@ -1,0 +1,54 @@
+{
+  "id": "utils-compareNumber",
+  "file": "src/utils.ts",
+  "functionName": "compareNumber",
+  "declaration": "export function compareNumber(a: string, b: string): 1 | 0 | -1 {",
+  "startLine": 172,
+  "endLine": 201,
+  "findings": [
+    {
+      "rule": "typescript:S3776",
+      "line": 172,
+      "message": "Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed."
+    },
+    {
+      "rule": "typescript:S3358",
+      "line": 197,
+      "message": "Extract this nested ternary operation into an independent statement."
+    },
+    {
+      "rule": "typescript:S3358",
+      "line": 200,
+      "message": "Extract this nested ternary operation into an independent statement."
+    }
+  ],
+  "baseSha": "de247460eb9d8e5efc862c0ff01e5cb2b52032b4",
+  "pinCases": 51,
+  "pinRequests": 10,
+  "strengthened": false,
+  "attempts": [
+    {
+      "n": 1,
+      "requests": 4,
+      "tests": "pass",
+      "pins": "pass",
+      "gate": "OK",
+      "failures": []
+    }
+  ],
+  "verdict": "merged",
+  "reason": "tests, quality gate and 51 pins passed on attempt 1",
+  "closed": true,
+  "bite": {
+    "total": 49,
+    "killed": 41,
+    "survived": 8,
+    "timedOut": 0,
+    "noCoverage": 0,
+    "score": 83.67
+  },
+  "pullRequest": {
+    "number": 1,
+    "url": "https://github.com/satanrayshe/lossless-json/pull/1"
+  }
+}

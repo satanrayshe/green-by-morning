@@ -1,0 +1,88 @@
+diff --git a/src/parse.ts b/src/parse.ts
+index 77dd046..e900258 100644
+--- a/src/parse.ts
++++ b/src/parse.ts
+@@ -164,34 +164,7 @@ export function parse(
+       i++
+       let result = ''
+       while (i < text.length && text.charCodeAt(i) !== codeDoubleQuote) {
+-        if (text.charCodeAt(i) === codeBackslash) {
+-          const char = text[i + 1]
+-          const escapeChar = escapeCharacters[char]
+-          if (escapeChar !== undefined) {
+-            result += escapeChar
+-            i++
+-          } else if (char === 'u') {
+-            if (
+-              isHex(text.charCodeAt(i + 2)) &&
+-              isHex(text.charCodeAt(i + 3)) &&
+-              isHex(text.charCodeAt(i + 4)) &&
+-              isHex(text.charCodeAt(i + 5))
+-            ) {
+-              result += String.fromCharCode(Number.parseInt(text.slice(i + 2, i + 6), 16))
+-              i += 5
+-            } else {
+-              throwInvalidUnicodeCharacter(i)
+-            }
+-          } else {
+-            throwInvalidEscapeCharacter(i)
+-          }
+-        } else {
+-          if (isValidStringCharacter(text.charCodeAt(i))) {
+-            result += text[i]
+-          } else {
+-            throwInvalidCharacter(text[i])
+-          }
+-        }
++        result = parseStringCharacter(result)
+         i++
+       }
+       expectEndOfString()
+@@ -200,6 +173,47 @@ export function parse(
+     }
+   }
+ 
++  /**
++   * Parse a single character or escape sequence inside a string.
++   */
++  function parseStringCharacter(result: string): string {
++    if (text.charCodeAt(i) === codeBackslash) {
++      const char = text[i + 1]
++      const escapeChar = escapeCharacters[char]
++      if (escapeChar !== undefined) {
++        i++
++        return result + escapeChar
++      }
++      if (char === 'u') {
++        return parseUnicodeEscape(result)
++      }
++      throwInvalidEscapeCharacter(i)
++    }
++
++    const code = text.charCodeAt(i)
++    if (isValidStringCharacter(code)) {
++      return result + text[i]
++    }
++    throwInvalidCharacter(text[i])
++  }
++
++  /**
++   * Parse a Unicode escape sequence \\uXXXX inside a string.
++   */
++  function parseUnicodeEscape(result: string): string {
++    if (
++      isHex(text.charCodeAt(i + 2)) &&
++      isHex(text.charCodeAt(i + 3)) &&
++      isHex(text.charCodeAt(i + 4)) &&
++      isHex(text.charCodeAt(i + 5))
++    ) {
++      const hexValue = Number.parseInt(text.slice(i + 2, i + 6), 16)
++      i += 5
++      return result + String.fromCharCode(hexValue)
++    }
++    throwInvalidUnicodeCharacter(i)
++  }
++
+   function parseNumeric() {
+     const start = i
+     if (text.charCodeAt(i) === codeMinus) {

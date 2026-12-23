@@ -1,0 +1,57 @@
+diff --git a/src/stringify.ts b/src/stringify.ts
+index 1672da1..fc52c23 100644
+--- a/src/stringify.ts
++++ b/src/stringify.ts
+@@ -125,21 +125,7 @@ export function stringify(
+     let str = resolvedSpace ? '[\n' : '['
+ 
+     for (let i = 0; i < array.length; i++) {
+-      const item =
+-        typeof replacer === 'function' ? replacer.call(array, String(i), array[i]) : array[i]
+-
+-      if (resolvedSpace) {
+-        str += childIndent
+-      }
+-
+-      if (typeof item !== 'undefined' && typeof item !== 'function') {
+-        const serialized = stringifyValue(item, childIndent)
+-        // Values without a JSON representation (a symbol, or an object whose
+-        // toJSON() returns undefined) become null inside an array.
+-        str += serialized === undefined ? 'null' : serialized
+-      } else {
+-        str += 'null'
+-      }
++      str += processArrayItem(array, i, childIndent)
+ 
+       if (i < array.length - 1) {
+         str += resolvedSpace ? ',\n' : ','
+@@ -150,6 +136,29 @@ export function stringify(
+     return str
+   }
+ 
++  /**
++   * Process and serialize a single array item
++   */
++  function processArrayItem(
++    array: Array<unknown>,
++    i: number,
++    childIndent: string | undefined
++  ): string {
++    const item =
++      typeof replacer === 'function' ? replacer.call(array, String(i), array[i]) : array[i]
++
++    let itemStr = resolvedSpace ? childIndent || '' : ''
++
++    if (typeof item !== 'undefined' && typeof item !== 'function') {
++      const serialized = stringifyValue(item, childIndent)
++      itemStr += serialized === undefined ? 'null' : serialized
++    } else {
++      itemStr += 'null'
++    }
++
++    return itemStr
++  }
++
+   /**
+    * Stringify an object
+    */

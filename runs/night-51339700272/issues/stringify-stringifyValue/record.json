@@ -1,0 +1,44 @@
+{
+  "id": "stringify-stringifyValue",
+  "file": "src/stringify.ts",
+  "functionName": "stringifyValue",
+  "declaration": "function stringifyValue(value: unknown, indent: string | undefined): string | undefined {",
+  "startLine": 55,
+  "endLine": 114,
+  "findings": [
+    {
+      "rule": "typescript:S3776",
+      "line": 55,
+      "message": "Refactor this function to reduce its Cognitive Complexity from 20 to the 15 allowed."
+    }
+  ],
+  "baseSha": "559101f2c72a7b35eb0b901a64f97bbdb1090e6c",
+  "pinCases": 50,
+  "pinRequests": 9,
+  "strengthened": false,
+  "attempts": [
+    {
+      "n": 1,
+      "requests": 5,
+      "tests": "pass",
+      "pins": "pass",
+      "gate": "OK",
+      "failures": []
+    }
+  ],
+  "verdict": "merged",
+  "reason": "tests, quality gate and 50 pins passed on attempt 1",
+  "closed": true,
+  "bite": {
+    "total": 66,
+    "killed": 66,
+    "survived": 0,
+    "timedOut": 0,
+    "noCoverage": 0,
+    "score": 100
+  },
+  "pullRequest": {
+    "number": 6,
+    "url": "https://github.com/satanrayshe/lossless-json/pull/6"
+  }
+}

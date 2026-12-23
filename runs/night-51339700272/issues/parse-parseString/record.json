@@ -1,0 +1,44 @@
+{
+  "id": "parse-parseString",
+  "file": "src/parse.ts",
+  "functionName": "parseString",
+  "declaration": "function parseString() {",
+  "startLine": 162,
+  "endLine": 201,
+  "findings": [
+    {
+      "rule": "typescript:S3776",
+      "line": 162,
+      "message": "Refactor this function to reduce its Cognitive Complexity from 26 to the 15 allowed."
+    }
+  ],
+  "baseSha": "60a491811fd5ac31a4ca79ee6f8adc142dc3333b",
+  "pinCases": 27,
+  "pinRequests": 19,
+  "strengthened": false,
+  "attempts": [
+    {
+      "n": 1,
+      "requests": 6,
+      "tests": "pass",
+      "pins": "pass",
+      "gate": "OK",
+      "failures": []
+    }
+  ],
+  "verdict": "merged",
+  "reason": "tests, quality gate and 27 pins passed on attempt 1",
+  "closed": true,
+  "bite": {
+    "total": 62,
+    "killed": 56,
+    "survived": 4,
+    "timedOut": 2,
+    "noCoverage": 0,
+    "score": 93.55
+  },
+  "pullRequest": {
+    "number": 3,
+    "url": "https://github.com/satanrayshe/lossless-json/pull/3"
+  }
+}

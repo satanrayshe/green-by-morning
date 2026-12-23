@@ -1,0 +1,44 @@
+{
+  "id": "parse-parseObject",
+  "file": "src/parse.ts",
+  "functionName": "parseObject",
+  "declaration": "function parseObject(): GenericObject<unknown> | undefined {",
+  "startLine": 43,
+  "endLine": 102,
+  "findings": [
+    {
+      "rule": "typescript:S3776",
+      "line": 43,
+      "message": "Refactor this function to reduce its Cognitive Complexity from 25 to the 15 allowed."
+    }
+  ],
+  "baseSha": "ffc0b7f8d265862cdfd123783fae22ebdff0d3a0",
+  "pinCases": 58,
+  "pinRequests": 14,
+  "strengthened": false,
+  "attempts": [
+    {
+      "n": 1,
+      "requests": 6,
+      "tests": "pass",
+      "pins": "pass",
+      "gate": "OK",
+      "failures": []
+    }
+  ],
+  "verdict": "merged",
+  "reason": "tests, quality gate and 58 pins passed on attempt 1",
+  "closed": true,
+  "bite": {
+    "total": 56,
+    "killed": 55,
+    "survived": 0,
+    "timedOut": 1,
+    "noCoverage": 0,
+    "score": 100
+  },
+  "pullRequest": {
+    "number": 5,
+    "url": "https://github.com/satanrayshe/lossless-json/pull/5"
+  }
+}

@@ -1,0 +1,354 @@
+{
+  "workflowRunId": "workflow_run_ff2dd3a6-1c73-4d84-88dd-d3d9446aa861",
+  "checkpoint": {
+    "id": "workflow_checkpoint_231f17a6-a274-4d36-87aa-dddee5c4a1ff",
+    "phase": "finished",
+    "superstep": 6,
+    "createdAt": "2026-12-23T15:57:47.815Z",
+    "completedNodeIds": [
+      "input",
+      "step_pin",
+      "step_bite",
+      "step_fix",
+      "step_check",
+      "step_decide",
+      "final"
+    ],
+    "scheduledNodeIds": [
+      "input",
+      "step_pin",
+      "step_bite",
+      "step_fix",
+      "step_check",
+      "step_decide",
+      "final"
+    ],
+    "matchedEdgeIds": [
+      "input-step-pin",
+      "step-pin-step-bite",
+      "step-bite-step-fix",
+      "step-fix-step-check",
+      "step-check-step-decide",
+      "step-decide-final"
+    ],
+    "nextNodeIds": [],
+    "state": {
+      "input": {
+        "issue": "stringify-stringifyValue"
+      },
+      "nodes": {
+        "input": {
+          "issue": "stringify-stringifyValue"
+        },
+        "step_pin": {
+          "id": "tool_call_aa5a1976-c363-429d-83ea-239da6b45e49",
+          "name": "step_pin",
+          "ok": true,
+          "content": {
+            "step": "pin",
+            "summary": "50 pins"
+          },
+          "metadata": {
+            "durationMs": 54826
+          }
+        },
+        "step_bite": {
+          "id": "tool_call_631c50f0-ad4d-4a93-9ca5-9998e0ebfb11",
+          "name": "step_bite",
+          "ok": true,
+          "content": {
+            "step": "bite",
+            "summary": "66 of 66 changes noticed, score 100%"
+          },
+          "metadata": {
+            "durationMs": 15208
+          }
+        },
+        "step_fix": {
+          "id": "tool_call_574f7fd5-0225-4253-9de9-13b91889bc69",
+          "name": "step_fix",
+          "ok": true,
+          "content": {
+            "step": "fix",
+            "summary": "attempt 1: patch saved"
+          },
+          "metadata": {
+            "durationMs": 23135
+          }
+        },
+        "step_check": {
+          "id": "tool_call_2be8678b-c30c-4041-82d6-f4cac3a39252",
+          "name": "step_check",
+          "ok": true,
+          "content": {
+            "step": "check",
+            "summary": "attempt 1 passed all three checks"
+          },
+          "metadata": {
+            "durationMs": 36366
+          }
+        },
+        "step_decide": {
+          "id": "tool_call_aa2dc682-54c1-483b-bbf6-590c9b609eeb",
+          "name": "step_decide",
+          "ok": true,
+          "content": {
+            "step": "decide",
+            "summary": "merged: tests, quality gate and 50 pins passed on attempt 1"
+          },
+          "metadata": {
+            "durationMs": 7931
+          }
+        },
+        "final": {
+          "step": "decide",
+          "summary": "merged: tests, quality gate and 50 pins passed on attempt 1"
+        }
+      },
+      "steps": [
+        {
+          "nodeId": "input",
+          "kind": "input",
+          "status": "succeeded",
+          "superstep": 0,
+          "startedAt": "2026-12-23T15:55:30.344Z",
+          "endedAt": "2026-12-23T15:55:30.344Z",
+          "input": {
+            "issue": "stringify-stringifyValue"
+          },
+          "output": {
+            "issue": "stringify-stringifyValue"
+          }
+        },
+        {
+          "nodeId": "step_pin",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 1,
+          "startedAt": "2026-12-23T15:55:30.344Z",
+          "endedAt": "2026-12-23T15:56:25.170Z",
+          "input": {
+            "issue": "stringify-stringifyValue"
+          },
+          "output": {
+            "id": "tool_call_aa5a1976-c363-429d-83ea-239da6b45e49",
+            "name": "step_pin",
+            "ok": true,
+            "content": {
+              "step": "pin",
+              "summary": "50 pins"
+            },
+            "metadata": {
+              "durationMs": 54826
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_aa5a1976-c363-429d-83ea-239da6b45e49",
+            "name": "step_pin",
+            "ok": true,
+            "content": {
+              "step": "pin",
+              "summary": "50 pins"
+            },
+            "metadata": {
+              "durationMs": 54826
+            }
+          }
+        },
+        {
+          "nodeId": "step_bite",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 2,
+          "startedAt": "2026-12-23T15:56:25.171Z",
+          "endedAt": "2026-12-23T15:56:40.379Z",
+          "input": {
+            "id": "tool_call_aa5a1976-c363-429d-83ea-239da6b45e49",
+            "name": "step_pin",
+            "ok": true,
+            "content": {
+              "step": "pin",
+              "summary": "50 pins"
+            },
+            "metadata": {
+              "durationMs": 54826
+            }
+          },
+          "output": {
+            "id": "tool_call_631c50f0-ad4d-4a93-9ca5-9998e0ebfb11",
+            "name": "step_bite",
+            "ok": true,
+            "content": {
+              "step": "bite",
+              "summary": "66 of 66 changes noticed, score 100%"
+            },
+            "metadata": {
+              "durationMs": 15208
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_631c50f0-ad4d-4a93-9ca5-9998e0ebfb11",
+            "name": "step_bite",
+            "ok": true,
+            "content": {
+              "step": "bite",
+              "summary": "66 of 66 changes noticed, score 100%"
+            },
+            "metadata": {
+              "durationMs": 15208
+            }
+          }
+        },
+        {
+          "nodeId": "step_fix",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 3,
+          "startedAt": "2026-12-23T15:56:40.379Z",
+          "endedAt": "2026-12-23T15:57:03.515Z",
+          "input": {
+            "id": "tool_call_631c50f0-ad4d-4a93-9ca5-9998e0ebfb11",
+            "name": "step_bite",
+            "ok": true,
+            "content": {
+              "step": "bite",
+              "summary": "66 of 66 changes noticed, score 100%"
+            },
+            "metadata": {
+              "durationMs": 15208
+            }
+          },
+          "output": {
+            "id": "tool_call_574f7fd5-0225-4253-9de9-13b91889bc69",
+            "name": "step_fix",
+            "ok": true,
+            "content": {
+              "step": "fix",
+              "summary": "attempt 1: patch saved"
+            },
+            "metadata": {
+              "durationMs": 23135
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_574f7fd5-0225-4253-9de9-13b91889bc69",
+            "name": "step_fix",
+            "ok": true,
+            "content": {
+              "step": "fix",
+              "summary": "attempt 1: patch saved"
+            },
+            "metadata": {
+              "durationMs": 23135
+            }
+          }
+        },
+        {
+          "nodeId": "step_check",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 4,
+          "startedAt": "2026-12-23T15:57:03.516Z",
+          "endedAt": "2026-12-23T15:57:39.883Z",
+          "input": {
+            "id": "tool_call_574f7fd5-0225-4253-9de9-13b91889bc69",
+            "name": "step_fix",
+            "ok": true,
+            "content": {
+              "step": "fix",
+              "summary": "attempt 1: patch saved"
+            },
+            "metadata": {
+              "durationMs": 23135
+            }
+          },
+          "output": {
+            "id": "tool_call_2be8678b-c30c-4041-82d6-f4cac3a39252",
+            "name": "step_check",
+            "ok": true,
+            "content": {
+              "step": "check",
+              "summary": "attempt 1 passed all three checks"
+            },
+            "metadata": {
+              "durationMs": 36366
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_2be8678b-c30c-4041-82d6-f4cac3a39252",
+            "name": "step_check",
+            "ok": true,
+            "content": {
+              "step": "check",
+              "summary": "attempt 1 passed all three checks"
+            },
+            "metadata": {
+              "durationMs": 36366
+            }
+          }
+        },
+        {
+          "nodeId": "step_decide",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 5,
+          "startedAt": "2026-12-23T15:57:39.883Z",
+          "endedAt": "2026-12-23T15:57:47.814Z",
+          "input": {
+            "id": "tool_call_2be8678b-c30c-4041-82d6-f4cac3a39252",
+            "name": "step_check",
+            "ok": true,
+            "content": {
+              "step": "check",
+              "summary": "attempt 1 passed all three checks"
+            },
+            "metadata": {
+              "durationMs": 36366
+            }
+          },
+          "output": {
+            "id": "tool_call_aa2dc682-54c1-483b-bbf6-590c9b609eeb",
+            "name": "step_decide",
+            "ok": true,
+            "content": {
+              "step": "decide",
+              "summary": "merged: tests, quality gate and 50 pins passed on attempt 1"
+            },
+            "metadata": {
+              "durationMs": 7931
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_aa2dc682-54c1-483b-bbf6-590c9b609eeb",
+            "name": "step_decide",
+            "ok": true,
+            "content": {
+              "step": "decide",
+              "summary": "merged: tests, quality gate and 50 pins passed on attempt 1"
+            },
+            "metadata": {
+              "durationMs": 7931
+            }
+          }
+        },
+        {
+          "nodeId": "final",
+          "kind": "output",
+          "status": "succeeded",
+          "superstep": 6,
+          "startedAt": "2026-12-23T15:57:47.814Z",
+          "endedAt": "2026-12-23T15:57:47.814Z",
+          "input": {
+            "step": "decide",
+            "summary": "merged: tests, quality gate and 50 pins passed on attempt 1"
+          },
+          "output": {
+            "step": "decide",
+            "summary": "merged: tests, quality gate and 50 pins passed on attempt 1"
+          }
+        }
+      ]
+    },
+    "graphFingerprint": "11d64fede9a760ee7b9c16f82d4c587ce9878975cb517d6f199da51b615c1c1a"
+  }
+}

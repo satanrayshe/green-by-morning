@@ -1,0 +1,20 @@
+{
+  "startedAt": "2026-12-23T13:08:08.814Z",
+  "endsAt": "2026-12-23T17:38:08.814Z",
+  "finishedAt": "",
+  "runUrl": "https://github.com/satanrayshe/lossless-json/actions/runs/51339700272",
+  "attempted": [
+    "utils-compareNumber",
+    "stringify-stringifyArray",
+    "parse-parseString",
+    "stringify-stringifyObject",
+    "parse-parseObject",
+    "stringify-stringifyValue"
+  ],
+  "current": "",
+  "currentStartedAt": "2026-12-23T15:55:30.341Z",
+  "backlogStart": 8,
+  "backlogNow": 0,
+  "skipped": [],
+  "handOvers": 2
+}

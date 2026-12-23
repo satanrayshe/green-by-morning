@@ -1,0 +1,44 @@
+{
+  "id": "stringify-stringifyObject",
+  "file": "src/stringify.ts",
+  "functionName": "stringifyObject",
+  "declaration": "function stringifyObject(",
+  "startLine": 165,
+  "endLine": 214,
+  "findings": [
+    {
+      "rule": "typescript:S3776",
+      "line": 165,
+      "message": "Refactor this function to reduce its Cognitive Complexity from 25 to the 15 allowed."
+    }
+  ],
+  "baseSha": "d2fa1d626d65f1a85e138c9dba60716a3df7b956",
+  "pinCases": 18,
+  "pinRequests": 10,
+  "strengthened": false,
+  "attempts": [
+    {
+      "n": 1,
+      "requests": 7,
+      "tests": "pass",
+      "pins": "pass",
+      "gate": "OK",
+      "failures": []
+    }
+  ],
+  "verdict": "merged",
+  "reason": "tests, quality gate and 18 pins passed on attempt 1",
+  "closed": true,
+  "bite": {
+    "total": 44,
+    "killed": 41,
+    "survived": 3,
+    "timedOut": 0,
+    "noCoverage": 0,
+    "score": 93.18
+  },
+  "pullRequest": {
+    "number": 4,
+    "url": "https://github.com/satanrayshe/lossless-json/pull/4"
+  }
+}
