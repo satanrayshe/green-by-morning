@@ -406,7 +406,7 @@ describe('vault module', () => {
     expect(parsed7.ok).toBe(false);
     expect(parsed7.passed).toBe(1);
     expect(parsed7.failed).toBe(7);
-    expect(parsed7.failures.length).toBe(5);
+    expect(parsed7.failures).toHaveLength(5);
     expect(parsed7.failures[0]).toBe('"case 1": Error: fail');
     expect(parsed7.failures[1]).toBe('"case 2": no message');
 

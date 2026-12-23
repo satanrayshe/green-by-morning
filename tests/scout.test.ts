@@ -71,7 +71,7 @@ describe('scout', () => {
     ];
 
     const queue = buildQueue(findings, (file) => (file === 'src/test.ts' ? source : undefined));
-    expect(queue.candidates.length).toBe(1);
+    expect(queue.candidates).toHaveLength(1);
     const c = queue.candidates[0];
     expect(c?.id).toBe('test-myFunc');
     expect(c?.functionName).toBe('myFunc');
@@ -95,7 +95,7 @@ describe('scout', () => {
     ];
 
     const queue = buildQueue(findings, (file) => (file === 'src/test.ts' ? source : undefined));
-    expect(queue.candidates[0]?.findings.length).toBe(2);
+    expect(queue.candidates[0]?.findings).toHaveLength(2);
   });
 
   it('buildQueue nests S3358 inside inner (smaller) function when both outer and inner match', () => {
@@ -200,7 +200,7 @@ describe('scout', () => {
       return undefined;
     });
 
-    expect(queue.candidates.length).toBe(2);
+    expect(queue.candidates).toHaveLength(2);
     expect(queue.candidates[0]?.id).not.toBe(queue.candidates[1]?.id);
   });
 
@@ -305,7 +305,7 @@ describe('scout', () => {
     expect(res.error).toBe('');
     expect(res.baseSha).toBe('abc123');
     expect(res.backlog).toBe(1);
-    expect(res.candidates.length).toBe(1);
+    expect(res.candidates).toHaveLength(1);
     expect(res.candidates[0]?.functionName).toBe('testFunc');
     expect(logLines.some((l) => l.includes('main branch gate status: OK'))).toBe(true);
 
@@ -351,7 +351,7 @@ describe('scout', () => {
 
     expect(dryRes.error).toBe('');
     expect(dryRes.baseSha).toBe('abc123');
-    expect(dryRes.candidates.length).toBe(1);
+    expect(dryRes.candidates).toHaveLength(1);
 
     // Failing clone
     const failCloneRun = async (cmd: string, args: readonly string[]) => {

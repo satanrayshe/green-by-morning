@@ -242,9 +242,9 @@ describe('night', () => {
     await patrol(h.crew, shift, until, h.options);
 
     const patrolLogs = h.logs.filter((l) => l.actor === 'patrol');
-    expect(patrolLogs.length).toBe(2);
+    expect(patrolLogs).toHaveLength(2);
     expect(patrolLogs.every((l) => l.message.includes('abcdef1'))).toBe(true);
-    expect(h.saves.filter((s) => s === 'patrol').length).toBe(2);
+    expect(h.saves.filter((s) => s === 'patrol')).toHaveLength(2);
   });
 
   it('patrol returns at once when a STOP file exists', async () => {
@@ -256,8 +256,8 @@ describe('night', () => {
     const until = new Date(h.getTime() + 10 * 60000);
     await patrol(h.crew, shift, until, h.options);
 
-    expect(h.logs.filter((l) => l.actor === 'patrol').length).toBe(0);
-    expect(h.saves.length).toBe(0);
+    expect(h.logs.filter((l) => l.actor === 'patrol')).toHaveLength(0);
+    expect(h.saves).toHaveLength(0);
   });
 
   it('nightShift handles both candidates, writes morning-report.md, sets finishedAt, and logs summary', async () => {
