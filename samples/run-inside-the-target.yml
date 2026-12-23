@@ -8,7 +8,7 @@ on:
     inputs:
       minutes:
         default: "375"
-        description: "total length of the shift in minutes; six hours and a quarter"
+        description: "total length of the shift in minutes"
         type: string
       job_minutes:
         default: "125"
