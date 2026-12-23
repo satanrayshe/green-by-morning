@@ -68,31 +68,13 @@ export function scoreReport(reportJson: string): BiteResult {
   let noCoverage = 0;
 
   for (const fileVal of Object.values(filesObj as Record<string, unknown>)) {
-    if (typeof fileVal !== 'object' || fileVal === null || Array.isArray(fileVal)) {
-      continue;
-    }
-    const mutants = (fileVal as Record<string, unknown>).mutants;
-    if (!Array.isArray(mutants)) {
-      continue;
-    }
-    for (const m of mutants) {
-      if (typeof m !== 'object' || m === null || Array.isArray(m)) {
-        continue;
-      }
-      const status = (m as Record<string, unknown>).status;
-      if (typeof status !== 'string') {
-        continue;
-      }
-      if (status === 'Killed') {
-        killed++;
-      } else if (status === 'Survived') {
-        survived++;
-      } else if (status === 'Timeout') {
-        timedOut++;
-      } else if (status === 'NoCoverage') {
-        noCoverage++;
-      }
-    }
+    [killed, survived, timedOut, noCoverage] = processFileMutants(
+      fileVal,
+      killed,
+      survived,
+      timedOut,
+      noCoverage,
+    );
   }
 
   const total = killed + survived + timedOut + noCoverage;
@@ -101,14 +83,59 @@ export function scoreReport(reportJson: string): BiteResult {
     score = Math.round(((killed + timedOut) / total) * 100 * 100) / 100;
   }
 
-  return {
-    total,
-    killed,
-    survived,
-    timedOut,
-    noCoverage,
-    score,
-  };
+  return { total, killed, survived, timedOut, noCoverage, score };
+}
+
+function processFileMutants(
+  fileVal: unknown,
+  killed: number,
+  survived: number,
+  timedOut: number,
+  noCoverage: number,
+): [number, number, number, number] {
+  if (typeof fileVal !== 'object' || fileVal === null || Array.isArray(fileVal)) {
+    return [killed, survived, timedOut, noCoverage];
+  }
+  const mutants = (fileVal as Record<string, unknown>).mutants;
+  if (!Array.isArray(mutants)) {
+    return [killed, survived, timedOut, noCoverage];
+  }
+  for (const m of mutants) {
+    [killed, survived, timedOut, noCoverage] = updateStatsForMutant(
+      m,
+      killed,
+      survived,
+      timedOut,
+      noCoverage,
+    );
+  }
+  return [killed, survived, timedOut, noCoverage];
+}
+
+function updateStatsForMutant(
+  m: unknown,
+  killed: number,
+  survived: number,
+  timedOut: number,
+  noCoverage: number,
+): [number, number, number, number] {
+  if (typeof m !== 'object' || m === null || Array.isArray(m)) {
+    return [killed, survived, timedOut, noCoverage];
+  }
+  const status = (m as Record<string, unknown>).status;
+  if (typeof status !== 'string') {
+    return [killed, survived, timedOut, noCoverage];
+  }
+  if (status === 'Killed') {
+    killed++;
+  } else if (status === 'Survived') {
+    survived++;
+  } else if (status === 'Timeout') {
+    timedOut++;
+  } else if (status === 'NoCoverage') {
+    noCoverage++;
+  }
+  return [killed, survived, timedOut, noCoverage];
 }
 
 export async function runBite(run: Run, request: BiteRequest): Promise<BiteOutcome> {
