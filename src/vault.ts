@@ -10,6 +10,10 @@ import { runTirion, tirionArgs, tirionEnv, readOutcome, type TirionOutcome } fro
 
 export const PIN_GLOB = 'pins/**/*.pin.test.ts';
 
+const UNREADABLE_REPORT_FAILURE = 'the pin run produced no readable report';
+const MAX_PIN_FAILURES = 5;
+const MAX_FAILURE_MESSAGE_LENGTH = 300;
+
 export interface PinRun {
   ok: boolean;
   passed: number;
@@ -112,77 +116,87 @@ export function savePin(crew: Crew, record: IssueRecord): boolean {
   return true;
 }
 
-export function parsePinReport(json: string): PinRun {
-  let parsed: unknown;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function unreadablePinReport(): PinRun {
+  return {
+    ok: false,
+    passed: 0,
+    failed: 0,
+    failures: [UNREADABLE_REPORT_FAILURE],
+  };
+}
+
+function readJsonRecord(json: string): Record<string, unknown> | undefined {
   try {
-    parsed = JSON.parse(json);
+    const parsed: unknown = JSON.parse(json);
+    return isRecord(parsed) ? parsed : undefined;
   } catch {
-    return {
-      ok: false,
-      passed: 0,
-      failed: 0,
-      failures: ['the pin run produced no readable report'],
-    };
+    return undefined;
   }
+}
 
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    return {
-      ok: false,
-      passed: 0,
-      failed: 0,
-      failures: ['the pin run produced no readable report'],
-    };
+function extractFailureMessage(failureMessages: unknown): string {
+  if (!Array.isArray(failureMessages)) {
+    return 'no message';
   }
+  const firstMsg = failureMessages.at(0);
+  if (typeof firstMsg !== 'string') {
+    return 'no message';
+  }
+  const firstLine = firstMsg.split('\n').at(0)?.trim() ?? '';
+  const msg = firstLine === '' ? 'no message' : firstLine;
+  return msg.length > MAX_FAILURE_MESSAGE_LENGTH ? msg.slice(0, MAX_FAILURE_MESSAGE_LENGTH) : msg;
+}
 
-  const obj = parsed as Record<string, unknown>;
-  const passed = typeof obj['numPassedTests'] === 'number' ? obj['numPassedTests'] : 0;
-  const failed = typeof obj['numFailedTests'] === 'number' ? obj['numFailedTests'] : 0;
+function formatAssertionFailure(ar: unknown): string | undefined {
+  if (!isRecord(ar) || ar['status'] !== 'failed') {
+    return undefined;
+  }
+  const fullName = typeof ar['fullName'] === 'string' ? ar['fullName'] : '';
+  const msg = extractFailureMessage(ar['failureMessages']);
+  return `"${fullName}": ${msg}`;
+}
 
-  const failures: string[] = [];
-  const testResults = obj['testResults'];
-  if (Array.isArray(testResults)) {
-    for (const tr of testResults) {
-      if (typeof tr !== 'object' || tr === null || Array.isArray(tr)) {
-        continue;
-      }
-      const trObj = tr as Record<string, unknown>;
-      const assertionResults = trObj['assertionResults'];
-      if (Array.isArray(assertionResults)) {
-        for (const ar of assertionResults) {
-          if (typeof ar !== 'object' || ar === null || Array.isArray(ar)) {
-            continue;
-          }
-          const arObj = ar as Record<string, unknown>;
-          const status = arObj['status'];
-          if (status === 'failed') {
-            const fullName = typeof arObj['fullName'] === 'string' ? arObj['fullName'] : '';
-            const failureMessages = arObj['failureMessages'];
-            let msg = 'no message';
-            if (Array.isArray(failureMessages) && failureMessages.length > 0) {
-              const firstMsg = failureMessages[0];
-              if (typeof firstMsg === 'string' && firstMsg.trim() !== '') {
-                const lines = firstMsg.split('\n');
-                if (lines.length > 0 && lines[0] !== undefined && lines[0].trim() !== '') {
-                  msg = lines[0].trim();
-                }
-              }
-            }
-            if (msg.length > 300) {
-              msg = msg.slice(0, 300);
-            }
-            failures.push(`"${fullName}": ${msg}`);
-            if (failures.length >= 5) {
-              break;
-            }
-          }
-        }
-      }
-      if (failures.length >= 5) {
-        break;
+function collectTestResultFailures(tr: unknown, failures: string[]): void {
+  if (!isRecord(tr) || !Array.isArray(tr['assertionResults'])) {
+    return;
+  }
+  for (const ar of tr['assertionResults']) {
+    const formatted = formatAssertionFailure(ar);
+    if (formatted !== undefined) {
+      failures.push(formatted);
+      if (failures.length >= MAX_PIN_FAILURES) {
+        return;
       }
     }
   }
+}
 
+function collectFailures(testResults: unknown): string[] {
+  if (!Array.isArray(testResults)) {
+    return [];
+  }
+  const failures: string[] = [];
+  for (const tr of testResults) {
+    collectTestResultFailures(tr, failures);
+    if (failures.length >= MAX_PIN_FAILURES) {
+      break;
+    }
+  }
+  return failures;
+}
+
+export function parsePinReport(json: string): PinRun {
+  const obj = readJsonRecord(json);
+  if (obj === undefined) {
+    return unreadablePinReport();
+  }
+  const passed = typeof obj['numPassedTests'] === 'number' ? obj['numPassedTests'] : 0;
+  const failed = typeof obj['numFailedTests'] === 'number' ? obj['numFailedTests'] : 0;
+  const failures = collectFailures(obj['testResults']);
   const ok = failed === 0 && passed > 0;
   return { ok, passed, failed, failures };
 }
