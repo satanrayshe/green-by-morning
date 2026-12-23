@@ -86,6 +86,32 @@ export function readFindingsFile(file: string): Finding[] {
   }
 }
 
+function getOrAddCandidate(
+  candidatesMap: Map<string, Candidate>,
+  id: string,
+  f: Finding,
+  span: { name: string; startLine: number; endLine: number; declaration: string }
+): void {
+  if (candidatesMap.has(id)) {
+    const existing = candidatesMap.get(id);
+    if (existing !== undefined) {
+      if (!existing.findings.some((x) => x.rule === f.rule && x.line === f.line)) {
+        existing.findings.push({ rule: f.rule, line: f.line, message: f.message });
+      }
+    }
+  } else {
+    candidatesMap.set(id, {
+      id,
+      file: f.file,
+      functionName: span.name,
+      declaration: span.declaration,
+      startLine: span.startLine,
+      endLine: span.endLine,
+      findings: [{ rule: f.rule, line: f.line, message: f.message }],
+    });
+  }
+}
+
 function processCognitiveFindings(
   findings: readonly Finding[],
   readSource: (file: string) => string | undefined,
@@ -114,25 +140,27 @@ function processCognitiveFindings(
     }
     idCounts.set(id, (idCounts.get(id) ?? 0) + 1);
 
-    if (candidatesMap.has(id)) {
-      // already exists
-      const existing = candidatesMap.get(id);
-      if (existing !== undefined) {
-        if (!existing.findings.some((x) => x.rule === f.rule && x.line === f.line)) {
-          existing.findings.push({ rule: f.rule, line: f.line, message: f.message });
-        }
+    getOrAddCandidate(candidatesMap, id, f, span);
+  }
+}
+
+function findBestCandidate(
+  fileCandidates: Candidate[],
+  f: Finding
+): void {
+  let best: Candidate | undefined = fileCandidates.at(0);
+  if (best !== undefined) {
+    let bestLines = best.endLine - best.startLine;
+    for (const c of fileCandidates) {
+      const lines = c.endLine - c.startLine;
+      if (lines < bestLines) {
+        best = c;
+        bestLines = lines;
       }
-    } else {
-      const candidate: Candidate = {
-        id,
-        file: f.file,
-        functionName: span.name,
-        declaration: span.declaration,
-        startLine: span.startLine,
-        endLine: span.endLine,
-        findings: [{ rule: f.rule, line: f.line, message: f.message }],
-      };
-      candidatesMap.set(id, candidate);
+    }
+
+    if (!best.findings.some((x) => x.rule === f.rule && x.line === f.line)) {
+      best.findings.push({ rule: f.rule, line: f.line, message: f.message });
     }
   }
 }
@@ -158,21 +186,7 @@ function processOtherFindings(
       continue;
     }
 
-    let best: Candidate | undefined = fileCandidates.at(0);
-    if (best !== undefined) {
-      let bestLines = best.endLine - best.startLine;
-      for (const c of fileCandidates) {
-        const lines = c.endLine - c.startLine;
-        if (lines < bestLines) {
-          best = c;
-          bestLines = lines;
-        }
-      }
-
-      if (!best.findings.some((x) => x.rule === f.rule && x.line === f.line)) {
-        best.findings.push({ rule: f.rule, line: f.line, message: f.message });
-      }
-    }
+    findBestCandidate(fileCandidates, f);
   }
 }
 
