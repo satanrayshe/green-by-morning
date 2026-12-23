@@ -79,9 +79,7 @@ export function refusalComment(record: IssueRecord): string {
     lines.push(
       `Attempt ${attempt.n}: project tests ${attempt.tests}, SonarQube quality gate ${attempt.gate}, pins ${attempt.pins}`
     );
-    for (const failure of attempt.failures) {
-      lines.push('- ' + failure.replace(/[\r\n]+/g, ' '));
-    }
+    lines.push(...attempt.failures.map((f) => `- ${f.replace(/[\r\n]+/g, ' ')}`));
   }
   lines.push('');
   lines.push(

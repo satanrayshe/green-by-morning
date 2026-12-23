@@ -129,8 +129,7 @@ function renderNeedsYou(records: readonly IssueRecord[]): string {
 
   const lines = ['## Needs you'];
   for (const rec of refusedRecs) {
-    lines.push(`### ${rec.functionName} (${rec.file})`);
-    lines.push(`Refused: ${rec.reason}`);
+    lines.push(`### ${rec.functionName} (${rec.file})`, `Refused: ${rec.reason}`);
     if (rec.pullRequest !== undefined) {
       lines.push(rec.pullRequest.url);
     }
@@ -155,8 +154,7 @@ function renderMerged(records: readonly IssueRecord[]): string {
     return lines.join('\n');
   }
 
-  lines.push('| Function | File | Findings | Pins | Bite score | Attempts | Pull request |');
-  lines.push('|---|---|---|---|---|---|---|');
+  lines.push('| Function | File | Findings | Pins | Bite score | Attempts | Pull request |', '|---|---|---|---|---|---|---|');
   for (const rec of mergedRecs) {
     const fn = rec.functionName;
     const file = rec.file;
@@ -192,6 +190,17 @@ function renderShadowTable(rows: readonly ShadowRow[], totals: ShadowTotals): st
 }
 
 function renderWhatWentWrong(summary: ShiftSummary, records: readonly IssueRecord[]): string {
+  const flagged = getFlaggedLines(summary, records);
+  const lines = ['## What went wrong'];
+  if (flagged.length === 0) {
+    lines.push('Nothing to report.');
+  } else {
+    lines.push(...flagged);
+  }
+  return lines.join('\n');
+}
+
+function getFlaggedLines(summary: ShiftSummary, records: readonly IssueRecord[]): string[] {
   const flaggedLines: string[] = [];
   for (const rec of records) {
     if (rec.reason.startsWith('crew error')) {
@@ -212,14 +221,7 @@ function renderWhatWentWrong(summary: ShiftSummary, records: readonly IssueRecor
   for (const skippedItem of summary.skipped) {
     flaggedLines.push(`- Skipped: ${skippedItem}`);
   }
-
-  const lines = ['## What went wrong'];
-  if (flaggedLines.length === 0) {
-    lines.push('Nothing to report.');
-  } else {
-    lines.push(...flaggedLines);
-  }
-  return lines.join('\n');
+  return flaggedLines;
 }
 
 function hasKnownFailure(a: { failures: string[] }): boolean {

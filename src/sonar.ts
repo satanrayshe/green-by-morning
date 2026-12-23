@@ -266,11 +266,13 @@ export function scannerArgs(
   }
   if (options.pullRequest !== undefined) {
     const pr = options.pullRequest;
-    args.push(`-Dsonar.pullrequest.key=${pr.key}`);
-    args.push(`-Dsonar.pullrequest.branch=${pr.branch}`);
-    args.push(`-Dsonar.pullrequest.base=${pr.base}`);
-    args.push(`-Dsonar.pullrequest.provider=github`);
-    args.push(`-Dsonar.pullrequest.github.repository=${pr.repository}`);
+    args.push(
+      `-Dsonar.pullrequest.key=${pr.key}`,
+      `-Dsonar.pullrequest.branch=${pr.branch}`,
+      `-Dsonar.pullrequest.base=${pr.base}`,
+      `-Dsonar.pullrequest.provider=github`,
+      `-Dsonar.pullrequest.github.repository=${pr.repository}`
+    );
   }
   return args;
 }
