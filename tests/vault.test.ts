@@ -148,7 +148,7 @@ describe('vault module', () => {
 
     const res = await ensureVault(crew, record);
     expect(res).toEqual({ ok: true, error: '' });
-    expect(runCalls.length).toBe(0);
+    expect(runCalls).toHaveLength(0);
   });
 
   it('ensureVault copies a saved pin file into the vault when missing, and does not overwrite', async () => {

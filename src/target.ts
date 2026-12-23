@@ -154,7 +154,7 @@ function identifierBeforeParen(decl: string, parenIdx: number): string | undefin
   while (start > 0 && /[A-Za-z0-9_$]/.test(decl.charAt(start - 1))) {
     start--
   }
-  while (start < end && /[0-9]/.test(decl.charAt(start))) {
+  while (start < end && /\d/.test(decl.charAt(start))) {
     start++
   }
   if (start >= end) {

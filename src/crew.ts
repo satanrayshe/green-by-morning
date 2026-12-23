@@ -105,7 +105,6 @@ export function buildIssueWorkflow(
     });
   });
 
-    const stepsNames = steps.map((s) => s.id);
     const lastStep = steps.at(-1);
     const lastStepId = lastStep?.id;
     const lastToolName = "nodes.step_" + lastStepId + ".content";

@@ -109,7 +109,7 @@ export function tail(text: string, maxLines: number): string {
   if (maxLines <= 0) {
     return '';
   }
-  const cleaned = text.replace(/\s+$/, '');
+  const cleaned = text.trimEnd();
   if (cleaned === '') {
     return '';
   }

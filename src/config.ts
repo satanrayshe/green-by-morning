@@ -23,9 +23,9 @@ function assertPlainObject(value: unknown): asserts value is Record<string, unkn
 }
 
 function assertKnownKeys(obj: Record<string, unknown>): void {
-  const validKeys = ['allowedRules', 'maxIssuesPerNight', 'maxAttemptsPerIssue', 'biteTimeLimitSeconds', 'minBiteScore'];
+  const validKeys = new Set(['allowedRules', 'maxIssuesPerNight', 'maxAttemptsPerIssue', 'biteTimeLimitSeconds', 'minBiteScore']);
   for (const key in obj) {
-    if (!validKeys.includes(key)) {
+    if (!validKeys.has(key)) {
       throw new Error(`unknown config key: ${key}`);
     }
   }

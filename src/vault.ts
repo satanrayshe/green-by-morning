@@ -3,10 +3,9 @@ import * as path from 'node:path';
 import type { Crew } from './context.js';
 import type { IssueRecord } from './issue.js';
 import { issueDir } from './issue.js';
-import { prepareCheckout } from './checkout.js';
-import { applyPatch } from './checkout.js';
+import { prepareCheckout, applyPatch } from './checkout.js';
 import { TOOL_PACKAGES } from './scout.js';
-import { runTirion, tirionArgs, tirionEnv, readOutcome, type TirionOutcome } from './tirion.js';
+import { tirionArgs, tirionEnv, readOutcome, type TirionOutcome } from './tirion.js';
 
 export const PIN_GLOB = 'pins/**/*.pin.test.ts';
 
@@ -84,7 +83,7 @@ export async function ensureFix(crew: Crew, record: IssueRecord): Promise<{ ok: 
   }
 
   if (prepared && record.attempts.length > 0) {
-    const lastAttempt = record.attempts[record.attempts.length - 1];
+    const lastAttempt = record.attempts.at(-1);
     if (lastAttempt !== undefined) {
       const patch = patchFile(crew, record.id, lastAttempt.n);
       if (fs.existsSync(patch)) {
