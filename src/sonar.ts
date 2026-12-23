@@ -146,6 +146,26 @@ export async function openFindings(
   return findings;
 }
 
+function getConditionValue(value: unknown): string {
+  if (typeof value === 'string' || typeof value === 'number') {
+    return String(value);
+  }
+  return '?';
+}
+
+function processCondition(cond: unknown): string | undefined {
+  if (!isObject(cond)) {
+    return undefined;
+  }
+  if (cond['status'] !== 'ERROR') {
+    return undefined;
+  }
+  const metricKey = typeof cond['metricKey'] === 'string' ? cond['metricKey'] : '?';
+  const actualValue = getConditionValue(cond['actualValue']);
+  const errorThreshold = getConditionValue(cond['errorThreshold']);
+  return `${metricKey} ${actualValue} (threshold ${errorThreshold})`;
+}
+
 export async function gateStatus(
   fetchFn: FetchLike,
   config: SonarConfig,
@@ -176,26 +196,9 @@ export async function gateStatus(
 
   if (Array.isArray(conditions)) {
     for (const cond of conditions) {
-      if (!isObject(cond)) {
-        continue;
-      }
-      const condStatus = cond['status'];
-      if (condStatus === 'ERROR') {
-        const metricKey =
-          typeof cond['metricKey'] === 'string' ? cond['metricKey'] : '?';
-        const actualValue =
-          typeof cond['actualValue'] === 'string'
-            ? cond['actualValue']
-            : typeof cond['actualValue'] === 'number'
-            ? String(cond['actualValue'])
-            : '?';
-        const errorThreshold =
-          typeof cond['errorThreshold'] === 'string'
-            ? cond['errorThreshold']
-            : typeof cond['errorThreshold'] === 'number'
-            ? String(cond['errorThreshold'])
-            : '?';
-        failed.push(`${metricKey} ${actualValue} (threshold ${errorThreshold})`);
+      const result = processCondition(cond);
+      if (result !== undefined) {
+        failed.push(result);
       }
     }
   }
